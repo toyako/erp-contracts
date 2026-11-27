@@ -85,3 +85,33 @@ export declare const UpdateApprovalRuleRequestSchema: z.ZodEffects<z.ZodObject<{
     } | undefined;
 }>;
 export type UpdateApprovalRuleRequest = z.infer<typeof UpdateApprovalRuleRequestSchema>;
+/** 新建审批规则：v1 每种单据只有一条规则，同 docType 已有规则时服务端报 409 */
+export declare const CreateApprovalRuleRequestSchema: z.ZodObject<{
+    docType: z.ZodEnum<["purchase_order"]>;
+    thresholdAmount: z.ZodObject<{
+        amount: z.ZodNumber;
+        currency: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        amount: number;
+        currency: string;
+    }, {
+        amount: number;
+        currency: string;
+    }>;
+    enabled: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    enabled: boolean;
+    docType: "purchase_order";
+    thresholdAmount: {
+        amount: number;
+        currency: string;
+    };
+}, {
+    enabled: boolean;
+    docType: "purchase_order";
+    thresholdAmount: {
+        amount: number;
+        currency: string;
+    };
+}>;
+export type CreateApprovalRuleRequest = z.infer<typeof CreateApprovalRuleRequestSchema>;

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateApprovalRuleRequestSchema = exports.ApprovalRuleSchema = exports.ApprovalRuleDocTypeSchema = void 0;
+exports.CreateApprovalRuleRequestSchema = exports.UpdateApprovalRuleRequestSchema = exports.ApprovalRuleSchema = exports.ApprovalRuleDocTypeSchema = void 0;
 const zod_1 = require("zod");
 const common_1 = require("./common");
 /** 审批流配置：v1 只有采购单一种规则类型，字段留着为以后扩规则类型留口子 */
@@ -20,3 +20,9 @@ exports.UpdateApprovalRuleRequestSchema = zod_1.z.object({
     thresholdAmount: common_1.MoneySchema.optional(),
     enabled: zod_1.z.boolean().optional(),
 }).refine((v) => v.thresholdAmount !== undefined || v.enabled !== undefined, { message: '至少改一项' });
+/** 新建审批规则：v1 每种单据只有一条规则，同 docType 已有规则时服务端报 409 */
+exports.CreateApprovalRuleRequestSchema = zod_1.z.object({
+    docType: exports.ApprovalRuleDocTypeSchema,
+    thresholdAmount: common_1.MoneySchema,
+    enabled: zod_1.z.boolean(),
+});

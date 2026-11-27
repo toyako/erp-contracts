@@ -23,3 +23,11 @@ export const UpdateApprovalRuleRequestSchema = z.object({
   enabled: z.boolean().optional(),
 }).refine((v) => v.thresholdAmount !== undefined || v.enabled !== undefined, { message: '至少改一项' });
 export type UpdateApprovalRuleRequest = z.infer<typeof UpdateApprovalRuleRequestSchema>;
+
+/** 新建审批规则：v1 每种单据只有一条规则，同 docType 已有规则时服务端报 409 */
+export const CreateApprovalRuleRequestSchema = z.object({
+  docType: ApprovalRuleDocTypeSchema,
+  thresholdAmount: MoneySchema,
+  enabled: z.boolean(),
+});
+export type CreateApprovalRuleRequest = z.infer<typeof CreateApprovalRuleRequestSchema>;
