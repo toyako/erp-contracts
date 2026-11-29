@@ -47,6 +47,18 @@ export const CreateSkuRequestSchema = z.object({
 });
 export type CreateSkuRequest = z.input<typeof CreateSkuRequestSchema>;
 
+/**
+ * 新建 SPU：名称在租户内唯一（导入按名称匹配 SPU，同名会歧义）；
+ * 分类编码必填——空库时先在商品分类建好分类，再建 SPU。
+ */
+export const CreateSpuRequestSchema = z.object({
+  name: z.string().min(1).max(128),
+  categoryCode: z.string().min(1).max(64),
+  description: z.string().max(2000).optional(),
+  enabled: z.boolean().default(true),
+});
+export type CreateSpuRequest = z.input<typeof CreateSpuRequestSchema>;
+
 export const PriceListPageSchema = pageResult(PriceListSchema);
 export type PriceListPage = z.infer<typeof PriceListPageSchema>;
 

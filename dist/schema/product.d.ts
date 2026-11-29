@@ -203,6 +203,27 @@ export declare const CreateSkuRequestSchema: z.ZodObject<{
     enabled?: boolean | undefined;
 }>;
 export type CreateSkuRequest = z.input<typeof CreateSkuRequestSchema>;
+/**
+ * 新建 SPU：名称在租户内唯一（导入按名称匹配 SPU，同名会歧义）；
+ * 分类编码必填——空库时先在商品分类建好分类，再建 SPU。
+ */
+export declare const CreateSpuRequestSchema: z.ZodObject<{
+    name: z.ZodString;
+    categoryCode: z.ZodString;
+    description: z.ZodOptional<z.ZodString>;
+    enabled: z.ZodDefault<z.ZodBoolean>;
+}, "strip", z.ZodTypeAny, {
+    name: string;
+    categoryCode: string;
+    enabled: boolean;
+    description?: string | undefined;
+}, {
+    name: string;
+    categoryCode: string;
+    description?: string | undefined;
+    enabled?: boolean | undefined;
+}>;
+export type CreateSpuRequest = z.input<typeof CreateSpuRequestSchema>;
 export declare const PriceListPageSchema: z.ZodObject<{
     items: z.ZodArray<z.ZodObject<{
         id: z.ZodString;

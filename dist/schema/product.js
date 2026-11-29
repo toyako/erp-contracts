@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateSkuRequestSchema = exports.UpdatePriceRequestSchema = exports.CreatePriceRequestSchema = exports.PriceListPageSchema = exports.CreateSkuRequestSchema = exports.SkuPageSchema = exports.PriceListSchema = exports.SkuSchema = exports.SpuSchema = void 0;
+exports.UpdateSkuRequestSchema = exports.UpdatePriceRequestSchema = exports.CreatePriceRequestSchema = exports.PriceListPageSchema = exports.CreateSpuRequestSchema = exports.CreateSkuRequestSchema = exports.SkuPageSchema = exports.PriceListSchema = exports.SkuSchema = exports.SpuSchema = void 0;
 const zod_1 = require("zod");
 const common_1 = require("./common");
 exports.SpuSchema = zod_1.z.object({
@@ -37,6 +37,16 @@ exports.CreateSkuRequestSchema = zod_1.z.object({
     code: zod_1.z.string().min(1).max(64),
     spec: zod_1.z.string().max(256),
     unit: zod_1.z.string().min(1).max(32),
+    enabled: zod_1.z.boolean().default(true),
+});
+/**
+ * 新建 SPU：名称在租户内唯一（导入按名称匹配 SPU，同名会歧义）；
+ * 分类编码必填——空库时先在商品分类建好分类，再建 SPU。
+ */
+exports.CreateSpuRequestSchema = zod_1.z.object({
+    name: zod_1.z.string().min(1).max(128),
+    categoryCode: zod_1.z.string().min(1).max(64),
+    description: zod_1.z.string().max(2000).optional(),
     enabled: zod_1.z.boolean().default(true),
 });
 exports.PriceListPageSchema = (0, common_1.pageResult)(exports.PriceListSchema);
