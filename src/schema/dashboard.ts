@@ -211,6 +211,8 @@ export const ReceivableRowSchema = z.object({
   currency: z.string().length(3),
   settled: z.number().int().nonnegative(),
   unsettled: z.number().int().nonnegative(),
+  /** 该单已退款金额：已退款的退货单按订单汇总，冲减已核销（settled 为净已收） */
+  refunded: z.number().int().nonnegative(),
   createdAt: z.string(),
 });
 export type ReceivableRow = z.infer<typeof ReceivableRowSchema>;

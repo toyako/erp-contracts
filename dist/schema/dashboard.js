@@ -166,6 +166,8 @@ exports.ReceivableRowSchema = zod_1.z.object({
     currency: zod_1.z.string().length(3),
     settled: zod_1.z.number().int().nonnegative(),
     unsettled: zod_1.z.number().int().nonnegative(),
+    /** 该单已退款金额：已退款的退货单按订单汇总，冲减已核销（settled 为净已收） */
+    refunded: zod_1.z.number().int().nonnegative(),
     createdAt: zod_1.z.string(),
 });
 exports.ReceivablePageSchema = (0, common_1.pageResult)(exports.ReceivableRowSchema);

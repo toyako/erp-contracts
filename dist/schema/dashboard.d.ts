@@ -647,6 +647,8 @@ export declare const ReceivableRowSchema: z.ZodObject<{
     currency: z.ZodString;
     settled: z.ZodNumber;
     unsettled: z.ZodNumber;
+    /** 该单已退款金额：已退款的退货单按订单汇总，冲减已核销（settled 为净已收） */
+    refunded: z.ZodNumber;
     createdAt: z.ZodString;
 }, "strip", z.ZodTypeAny, {
     status: "draft" | "confirmed" | "paid" | "fulfilled" | "cancelled";
@@ -655,6 +657,7 @@ export declare const ReceivableRowSchema: z.ZodObject<{
     id: string;
     createdAt: string;
     orderNo: string;
+    refunded: number;
     settled: number;
     unsettled: number;
 }, {
@@ -664,6 +667,7 @@ export declare const ReceivableRowSchema: z.ZodObject<{
     id: string;
     createdAt: string;
     orderNo: string;
+    refunded: number;
     settled: number;
     unsettled: number;
 }>;
@@ -677,6 +681,8 @@ export declare const ReceivablePageSchema: z.ZodObject<{
         currency: z.ZodString;
         settled: z.ZodNumber;
         unsettled: z.ZodNumber;
+        /** 该单已退款金额：已退款的退货单按订单汇总，冲减已核销（settled 为净已收） */
+        refunded: z.ZodNumber;
         createdAt: z.ZodString;
     }, "strip", z.ZodTypeAny, {
         status: "draft" | "confirmed" | "paid" | "fulfilled" | "cancelled";
@@ -685,6 +691,7 @@ export declare const ReceivablePageSchema: z.ZodObject<{
         id: string;
         createdAt: string;
         orderNo: string;
+        refunded: number;
         settled: number;
         unsettled: number;
     }, {
@@ -694,6 +701,7 @@ export declare const ReceivablePageSchema: z.ZodObject<{
         id: string;
         createdAt: string;
         orderNo: string;
+        refunded: number;
         settled: number;
         unsettled: number;
     }>, "many">;
@@ -710,6 +718,7 @@ export declare const ReceivablePageSchema: z.ZodObject<{
         id: string;
         createdAt: string;
         orderNo: string;
+        refunded: number;
         settled: number;
         unsettled: number;
     }[];
@@ -724,6 +733,7 @@ export declare const ReceivablePageSchema: z.ZodObject<{
         id: string;
         createdAt: string;
         orderNo: string;
+        refunded: number;
         settled: number;
         unsettled: number;
     }[];
