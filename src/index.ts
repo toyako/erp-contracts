@@ -1,5 +1,6 @@
 export * from './schema/common';
 export * from './schema/iam';
+export * from './schema/permission';
 export * from './schema/product';
 export * from './schema/category';
 export * from './schema/price-tier';

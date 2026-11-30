@@ -16,6 +16,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./schema/common"), exports);
 __exportStar(require("./schema/iam"), exports);
+__exportStar(require("./schema/permission"), exports);
 __exportStar(require("./schema/product"), exports);
 __exportStar(require("./schema/category"), exports);
 __exportStar(require("./schema/price-tier"), exports);
