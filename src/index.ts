@@ -7,6 +7,7 @@ export * from './schema/price-tier';
 export * from './schema/warehouse';
 export * from './schema/inventory';
 export * from './schema/sales';
+export * from './schema/quotation';
 export * from './schema/purchase';
 export * from './schema/purchase-receipt';
 export * from './schema/customer';

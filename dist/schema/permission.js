@@ -26,6 +26,7 @@ exports.PERMISSION_FEATURES = [
     { feature: 'stock.transfer', group: '库存管理', label: '调拨与盘点', route: '/erp/stock/transfer' },
     { feature: 'stock.warehouses', group: '库存管理', label: '仓库档案', route: '/erp/stock/warehouses' },
     { feature: 'sales.orders', group: '销售管理', label: '销售订单', route: '/erp/sales/orders' },
+    { feature: 'sales.quotations', group: '销售管理', label: '报价单', route: '/erp/sales/quotations' },
     { feature: 'sales.shipments', group: '销售管理', label: '发货单', route: '/erp/sales/shipments' },
     { feature: 'sales.rma', group: '销售管理', label: '售后退货', route: '/erp/sales/rma' },
     { feature: 'sales.exchanges', group: '销售管理', label: '换货管理', route: '/erp/sales/exchanges' },
@@ -38,7 +39,7 @@ exports.PERMISSION_FEATURES = [
     { feature: 'system.permissions', group: '系统', label: '权限矩阵', route: '/erp/system/setting' },
     { feature: 'system.audit', group: '系统', label: '操作日志', route: '/erp/system/audit' },
 ];
-/** 48 个权限点：24 个 feature × 看/改两档，由 PERMISSION_FEATURES 派生 */
+/** 50 个权限点：25 个 feature × 看/改两档，由 PERMISSION_FEATURES 派生 */
 exports.PERMISSION_KEYS = exports.PERMISSION_FEATURES.flatMap((f) => [`${f.feature}:view`, `${f.feature}:edit`]);
 exports.PermissionKeySchema = zod_1.z.enum(exports.PERMISSION_KEYS);
 /** 角色权限行：按行存授权；某角色一行都没有时走代码默认（见 api permission.service.ts） */

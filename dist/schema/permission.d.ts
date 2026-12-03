@@ -73,6 +73,11 @@ export declare const PERMISSION_FEATURES: readonly [{
     readonly label: "销售订单";
     readonly route: "/erp/sales/orders";
 }, {
+    readonly feature: "sales.quotations";
+    readonly group: "销售管理";
+    readonly label: "报价单";
+    readonly route: "/erp/sales/quotations";
+}, {
     readonly feature: "sales.shipments";
     readonly group: "销售管理";
     readonly label: "发货单";
@@ -130,7 +135,7 @@ export declare const PERMISSION_FEATURES: readonly [{
 }];
 export type PermissionFeature = (typeof PERMISSION_FEATURES)[number]['feature'];
 export type PermissionKey = `${PermissionFeature}:view` | `${PermissionFeature}:edit`;
-/** 48 个权限点：24 个 feature × 看/改两档，由 PERMISSION_FEATURES 派生 */
+/** 50 个权限点：25 个 feature × 看/改两档，由 PERMISSION_FEATURES 派生 */
 export declare const PERMISSION_KEYS: readonly [PermissionKey, ...PermissionKey[]];
 export declare const PermissionKeySchema: z.ZodEnum<[PermissionKey, ...PermissionKey[]]>;
 /** 角色权限行：按行存授权；某角色一行都没有时走代码默认（见 api permission.service.ts） */

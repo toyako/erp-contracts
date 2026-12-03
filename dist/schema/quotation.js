@@ -1,0 +1,56 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.QuotationPageSchema = exports.ConvertQuotationRequestSchema = exports.UpdateQuotationRequestSchema = exports.CreateQuotationRequestSchema = exports.QuotationSchema = exports.QuotationLineSchema = exports.QUOTATION_TRANSITIONS = exports.QuotationStatusSchema = void 0;
+const zod_1 = require("zod");
+const common_1 = require("./common");
+exports.QuotationStatusSchema = zod_1.z.enum(['draft', 'sent', 'confirmed', 'expired']);
+/**
+ * 报价状态机：草稿 → 已发送 → 已确认 / 已失效。
+ * - 发送：draft → sent；确认：sent → confirmed（客户接受报价，尚未转单时也可先确认）；
+ * - 失效只是状态，不删数据；confirmed / expired 为终态。
+ * - 转订单：sent 或 confirmed 且未转过单时可转，转后状态为 confirmed 并记 convertedOrderId；
+ *   已转过单的再转要拒绝（幂等，见 api quotation.service.ts）。
+ */
+exports.QUOTATION_TRANSITIONS = {
+    draft: ['sent', 'expired'],
+    sent: ['confirmed', 'expired'],
+    confirmed: [],
+    expired: [],
+};
+exports.QuotationLineSchema = zod_1.z.object({
+    id: common_1.IdSchema,
+    skuId: common_1.IdSchema,
+    quantity: zod_1.z.number().int().positive(),
+    /** 报价行价由服务端按阶梯价解析写入（与销售订单同口径） */
+    unitPrice: common_1.MoneySchema,
+});
+exports.QuotationSchema = zod_1.z.object({
+    id: common_1.IdSchema,
+    tenantId: common_1.IdSchema,
+    quotationNo: zod_1.z.string().min(1).max(64),
+    /** 关联客户：可选可空，建报价时传了就存，不传为 null（与销售订单同口径） */
+    customerId: common_1.IdSchema.nullable().optional(),
+    status: exports.QuotationStatusSchema,
+    lines: zod_1.z.array(exports.QuotationLineSchema).min(1),
+    total: common_1.MoneySchema,
+    /** 转成的销售订单 id；null = 未转过单，转单幂等靠它判定 */
+    convertedOrderId: common_1.IdSchema.nullable().optional(),
+    createdAt: zod_1.z.string().datetime(),
+});
+/** 客户端只传客户与 SKU、数量，绝不接收金额；行价由服务端按阶梯价解析 */
+exports.CreateQuotationRequestSchema = zod_1.z.object({
+    customerId: common_1.IdSchema.nullable().optional(),
+    lines: zod_1.z
+        .array(zod_1.z.object({ skuId: common_1.IdSchema, quantity: zod_1.z.number().int().positive() }))
+        .min(1),
+});
+/** 草稿报价可改客户与行；行价重算；报价不占库存，改行不碰库存 */
+exports.UpdateQuotationRequestSchema = zod_1.z.object({
+    customerId: common_1.IdSchema.nullable().optional(),
+    lines: zod_1.z
+        .array(zod_1.z.object({ skuId: common_1.IdSchema, quantity: zod_1.z.number().int().positive() }))
+        .min(1),
+});
+/** 转订单不带参数：客户与行取自报价单本身，建单复用销售订单逻辑 */
+exports.ConvertQuotationRequestSchema = zod_1.z.object({});
+exports.QuotationPageSchema = (0, common_1.pageResult)(exports.QuotationSchema);
