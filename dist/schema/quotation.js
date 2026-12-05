@@ -35,6 +35,8 @@ exports.QuotationSchema = zod_1.z.object({
     total: common_1.MoneySchema,
     /** 转成的销售订单 id；null = 未转过单，转单幂等靠它判定 */
     convertedOrderId: common_1.IdSchema.nullable().optional(),
+    /** 转成的销售订单号：服务端派生填充（按 convertedOrderId 查单号），未转单时不填 */
+    convertedOrderNo: zod_1.z.string().min(1).max(64).nullable().optional(),
     createdAt: zod_1.z.string().datetime(),
 });
 /** 客户端只传客户与 SKU、数量，绝不接收金额；行价由服务端按阶梯价解析 */

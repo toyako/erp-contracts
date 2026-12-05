@@ -93,6 +93,8 @@ export declare const QuotationSchema: z.ZodObject<{
     }>;
     /** 转成的销售订单 id；null = 未转过单，转单幂等靠它判定 */
     convertedOrderId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    /** 转成的销售订单号：服务端派生填充（按 convertedOrderId 查单号），未转单时不填 */
+    convertedOrderNo: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     createdAt: z.ZodString;
 }, "strip", z.ZodTypeAny, {
     status: "draft" | "confirmed" | "sent" | "expired";
@@ -115,6 +117,7 @@ export declare const QuotationSchema: z.ZodObject<{
     quotationNo: string;
     customerId?: string | null | undefined;
     convertedOrderId?: string | null | undefined;
+    convertedOrderNo?: string | null | undefined;
 }, {
     status: "draft" | "confirmed" | "sent" | "expired";
     total: {
@@ -136,6 +139,7 @@ export declare const QuotationSchema: z.ZodObject<{
     quotationNo: string;
     customerId?: string | null | undefined;
     convertedOrderId?: string | null | undefined;
+    convertedOrderNo?: string | null | undefined;
 }>;
 export type Quotation = z.infer<typeof QuotationSchema>;
 /** 客户端只传客户与 SKU、数量，绝不接收金额；行价由服务端按阶梯价解析 */
@@ -247,6 +251,8 @@ export declare const QuotationPageSchema: z.ZodObject<{
         }>;
         /** 转成的销售订单 id；null = 未转过单，转单幂等靠它判定 */
         convertedOrderId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        /** 转成的销售订单号：服务端派生填充（按 convertedOrderId 查单号），未转单时不填 */
+        convertedOrderNo: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         createdAt: z.ZodString;
     }, "strip", z.ZodTypeAny, {
         status: "draft" | "confirmed" | "sent" | "expired";
@@ -269,6 +275,7 @@ export declare const QuotationPageSchema: z.ZodObject<{
         quotationNo: string;
         customerId?: string | null | undefined;
         convertedOrderId?: string | null | undefined;
+        convertedOrderNo?: string | null | undefined;
     }, {
         status: "draft" | "confirmed" | "sent" | "expired";
         total: {
@@ -290,6 +297,7 @@ export declare const QuotationPageSchema: z.ZodObject<{
         quotationNo: string;
         customerId?: string | null | undefined;
         convertedOrderId?: string | null | undefined;
+        convertedOrderNo?: string | null | undefined;
     }>, "many">;
     total: z.ZodNumber;
     page: z.ZodNumber;
@@ -318,6 +326,7 @@ export declare const QuotationPageSchema: z.ZodObject<{
         quotationNo: string;
         customerId?: string | null | undefined;
         convertedOrderId?: string | null | undefined;
+        convertedOrderNo?: string | null | undefined;
     }[];
     total: number;
 }, {
@@ -344,6 +353,7 @@ export declare const QuotationPageSchema: z.ZodObject<{
         quotationNo: string;
         customerId?: string | null | undefined;
         convertedOrderId?: string | null | undefined;
+        convertedOrderNo?: string | null | undefined;
     }[];
     total: number;
 }>;

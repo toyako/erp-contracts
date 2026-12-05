@@ -38,6 +38,8 @@ export const QuotationSchema = z.object({
   total: MoneySchema,
   /** 转成的销售订单 id；null = 未转过单，转单幂等靠它判定 */
   convertedOrderId: IdSchema.nullable().optional(),
+  /** 转成的销售订单号：服务端派生填充（按 convertedOrderId 查单号），未转单时不填 */
+  convertedOrderNo: z.string().min(1).max(64).nullable().optional(),
   createdAt: z.string().datetime(),
 });
 export type Quotation = z.infer<typeof QuotationSchema>;
