@@ -14,7 +14,12 @@ exports.OrderStatusSchema = zod_1.z.enum([
 exports.ORDER_TRANSITIONS = {
     draft: ['confirmed', 'cancelled'],
     confirmed: ['paid', 'cancelled'],
-    paid: ['fulfilled'],
+    /**
+     * paid -> confirmed 只可由收款单作废回退：订单仍为 paid、无发货单、
+     * 删掉该收款单的核销后累计核销 < 净应收时（见 api 收款单作废逻辑）。
+     * 除此之外 paid 只进 fulfilled，不可回退。
+     */
+    paid: ['fulfilled', 'confirmed'],
     fulfilled: [],
     cancelled: [],
 };

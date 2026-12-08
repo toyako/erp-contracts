@@ -30,6 +30,8 @@ export const PERMISSION_FEATURES = [
   { feature: 'sales.exchanges', group: '销售管理', label: '换货管理', route: '/erp/sales/exchanges' },
   { feature: 'finance.customers', group: '客户与财务', label: '客户中心', route: '/erp/finance/customers' },
   { feature: 'finance.receivables', group: '客户与财务', label: '应收应付', route: '/erp/finance/receivables' },
+  { feature: 'finance.receipts', group: '客户与财务', label: '收款单', route: '/erp/finance/receipts' },
+  { feature: 'finance.payments', group: '客户与财务', label: '付款单', route: '/erp/finance/payments' },
   { feature: 'finance.invoices', group: '客户与财务', label: '发票管理', route: '/erp/finance/invoices' },
   { feature: 'report.analysis', group: '分析', label: '报表分析', route: '/erp/report/analysis' },
   { feature: 'system.users', group: '系统', label: '用户与角色', route: '/erp/system/setting' },
@@ -40,7 +42,7 @@ export const PERMISSION_FEATURES = [
 export type PermissionFeature = (typeof PERMISSION_FEATURES)[number]['feature'];
 export type PermissionKey = `${PermissionFeature}:view` | `${PermissionFeature}:edit`;
 
-/** 50 个权限点：25 个 feature × 看/改两档，由 PERMISSION_FEATURES 派生 */
+/** 54 个权限点：27 个 feature × 看/改两档，由 PERMISSION_FEATURES 派生 */
 export const PERMISSION_KEYS = PERMISSION_FEATURES.flatMap((f) => [`${f.feature}:view`, `${f.feature}:edit`] as const) as unknown as readonly [
   PermissionKey,
   ...PermissionKey[],

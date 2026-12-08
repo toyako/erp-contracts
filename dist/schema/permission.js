@@ -32,6 +32,8 @@ exports.PERMISSION_FEATURES = [
     { feature: 'sales.exchanges', group: '销售管理', label: '换货管理', route: '/erp/sales/exchanges' },
     { feature: 'finance.customers', group: '客户与财务', label: '客户中心', route: '/erp/finance/customers' },
     { feature: 'finance.receivables', group: '客户与财务', label: '应收应付', route: '/erp/finance/receivables' },
+    { feature: 'finance.receipts', group: '客户与财务', label: '收款单', route: '/erp/finance/receipts' },
+    { feature: 'finance.payments', group: '客户与财务', label: '付款单', route: '/erp/finance/payments' },
     { feature: 'finance.invoices', group: '客户与财务', label: '发票管理', route: '/erp/finance/invoices' },
     { feature: 'report.analysis', group: '分析', label: '报表分析', route: '/erp/report/analysis' },
     { feature: 'system.users', group: '系统', label: '用户与角色', route: '/erp/system/setting' },
@@ -39,7 +41,7 @@ exports.PERMISSION_FEATURES = [
     { feature: 'system.permissions', group: '系统', label: '权限矩阵', route: '/erp/system/setting' },
     { feature: 'system.audit', group: '系统', label: '操作日志', route: '/erp/system/audit' },
 ];
-/** 50 个权限点：25 个 feature × 看/改两档，由 PERMISSION_FEATURES 派生 */
+/** 54 个权限点：27 个 feature × 看/改两档，由 PERMISSION_FEATURES 派生 */
 exports.PERMISSION_KEYS = exports.PERMISSION_FEATURES.flatMap((f) => [`${f.feature}:view`, `${f.feature}:edit`]);
 exports.PermissionKeySchema = zod_1.z.enum(exports.PERMISSION_KEYS);
 /** 角色权限行：按行存授权；某角色一行都没有时走代码默认（见 api permission.service.ts） */

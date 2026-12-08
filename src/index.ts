@@ -14,6 +14,8 @@ export * from './schema/customer';
 export * from './schema/rma';
 export * from './schema/shipment';
 export * from './schema/invoice';
+export * from './schema/receipt-voucher';
+export * from './schema/payment-voucher';
 export * from './schema/transfer';
 export * from './schema/stocktake';
 export * from './schema/dashboard';

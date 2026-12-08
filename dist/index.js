@@ -30,6 +30,8 @@ __exportStar(require("./schema/customer"), exports);
 __exportStar(require("./schema/rma"), exports);
 __exportStar(require("./schema/shipment"), exports);
 __exportStar(require("./schema/invoice"), exports);
+__exportStar(require("./schema/receipt-voucher"), exports);
+__exportStar(require("./schema/payment-voucher"), exports);
 __exportStar(require("./schema/transfer"), exports);
 __exportStar(require("./schema/stocktake"), exports);
 __exportStar(require("./schema/dashboard"), exports);
