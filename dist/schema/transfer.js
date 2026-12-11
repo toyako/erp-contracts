@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TransferPageSchema = exports.CreateTransferRequestSchema = exports.RejectTransferRequestSchema = exports.TransferSchema = exports.TRANSFER_TRANSITIONS = exports.TransferStatusSchema = void 0;
+exports.TransferPageSchema = exports.CreateTransferRequestSchema = exports.UpdateTransferRequestSchema = exports.RejectTransferRequestSchema = exports.TransferSchema = exports.TRANSFER_TRANSITIONS = exports.TransferStatusSchema = void 0;
 const zod_1 = require("zod");
 const common_1 = require("./common");
 /** 调拨：draft -> submitted -> approved -> completed；提交后可拒绝/取消；rejected 为终态 */
@@ -41,6 +41,34 @@ exports.TransferSchema = zod_1.z.object({
 /** 拒绝调拨：原因必填（1–200 字），落库到 rejectReason */
 exports.RejectTransferRequestSchema = zod_1.z.object({
     reason: zod_1.z.string().min(1, '拒绝原因不能为空').max(200, '拒绝原因最多 200 字'),
+});
+/**
+ * PATCH /transfers/:id 的 body：提交 / 审核 / 驳回 / 完成 / 取消共用一个 body（RESTful）。
+ * - status 只接受 submitted / approved / rejected / completed / cancelled——draft 是
+ *   初始状态，不可由 PATCH 回到草稿。
+ * - status='rejected' 时 reason 必填（约束复用 RejectTransferRequestSchema，1–200 字）；
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ */
+exports.UpdateTransferRequestSchema = zod_1.z
+    .object({
+    status: zod_1.z.enum(['submitted', 'approved', 'rejected', 'completed', 'cancelled']).optional(),
+    reason: zod_1.z.string().min(1, '拒绝原因不能为空').max(200, '拒绝原因最多 200 字').optional(),
+})
+    .superRefine((v, ctx) => {
+    if (v.status === undefined) {
+        ctx.addIssue({
+            code: zod_1.z.ZodIssueCode.custom,
+            message: '至少要带 status',
+            path: ['status'],
+        });
+    }
+    if (v.status === 'rejected' && v.reason === undefined) {
+        ctx.addIssue({
+            code: zod_1.z.ZodIssueCode.custom,
+            message: '拒绝原因不能为空',
+            path: ['reason'],
+        });
+    }
 });
 exports.CreateTransferRequestSchema = zod_1.z.object({
     skuId: common_1.IdSchema,

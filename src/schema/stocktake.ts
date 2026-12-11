@@ -37,5 +37,19 @@ export const CreateStocktakeRequestSchema = z.object({
 });
 export type CreateStocktakeRequest = z.infer<typeof CreateStocktakeRequestSchema>;
 
+/**
+ * PATCH /stocktakes/:id 的 body：确认 / 取消共用一个 body（RESTful）。
+ * - status 只接受 confirmed / cancelled——draft 是初始状态，不可由 PATCH 回到草稿。
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ */
+export const UpdateStocktakeRequestSchema = z
+  .object({
+    status: z.enum(['confirmed', 'cancelled']).optional(),
+  })
+  .refine((v) => v.status !== undefined, {
+    message: '至少要带 status',
+  });
+export type UpdateStocktakeRequest = z.infer<typeof UpdateStocktakeRequestSchema>;
+
 export const StocktakePageSchema = pageResult(StocktakeSchema);
 export type StocktakePage = z.infer<typeof StocktakePageSchema>;

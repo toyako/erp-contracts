@@ -170,9 +170,9 @@ export declare const CreateQuotationRequestSchema: z.ZodObject<{
 }>;
 export type CreateQuotationRequest = z.infer<typeof CreateQuotationRequestSchema>;
 /** 草稿报价可改客户与行；行价重算；报价不占库存，改行不碰库存 */
-export declare const UpdateQuotationRequestSchema: z.ZodObject<{
+export declare const UpdateQuotationRequestSchema: z.ZodEffects<z.ZodObject<{
     customerId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-    lines: z.ZodArray<z.ZodObject<{
+    lines: z.ZodOptional<z.ZodArray<z.ZodObject<{
         skuId: z.ZodString;
         quantity: z.ZodNumber;
     }, "strip", z.ZodTypeAny, {
@@ -181,24 +181,39 @@ export declare const UpdateQuotationRequestSchema: z.ZodObject<{
     }, {
         skuId: string;
         quantity: number;
-    }>, "many">;
+    }>, "many">>;
+    /** PATCH /sales/quotations/:id 的目标状态：发送 / 确认 / 失效，与改行共用一个 body */
+    status: z.ZodOptional<z.ZodEnum<["sent", "confirmed", "expired"]>>;
 }, "strip", z.ZodTypeAny, {
-    lines: {
+    status?: "confirmed" | "sent" | "expired" | undefined;
+    customerId?: string | null | undefined;
+    lines?: {
         skuId: string;
         quantity: number;
-    }[];
-    customerId?: string | null | undefined;
+    }[] | undefined;
 }, {
-    lines: {
+    status?: "confirmed" | "sent" | "expired" | undefined;
+    customerId?: string | null | undefined;
+    lines?: {
         skuId: string;
         quantity: number;
-    }[];
+    }[] | undefined;
+}>, {
+    status?: "confirmed" | "sent" | "expired" | undefined;
     customerId?: string | null | undefined;
+    lines?: {
+        skuId: string;
+        quantity: number;
+    }[] | undefined;
+}, {
+    status?: "confirmed" | "sent" | "expired" | undefined;
+    customerId?: string | null | undefined;
+    lines?: {
+        skuId: string;
+        quantity: number;
+    }[] | undefined;
 }>;
 export type UpdateQuotationRequest = z.infer<typeof UpdateQuotationRequestSchema>;
-/** 转订单不带参数：客户与行取自报价单本身，建单复用销售订单逻辑 */
-export declare const ConvertQuotationRequestSchema: z.ZodObject<{}, "strip", z.ZodTypeAny, {}, {}>;
-export type ConvertQuotationRequest = z.infer<typeof ConvertQuotationRequestSchema>;
 export declare const QuotationPageSchema: z.ZodObject<{
     items: z.ZodArray<z.ZodObject<{
         id: z.ZodString;

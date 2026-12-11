@@ -129,9 +129,11 @@ export declare const SalesOrderSchema: z.ZodObject<{
 }>;
 export type SalesOrder = z.infer<typeof SalesOrderSchema>;
 /** 客户端只传 SKU 与数量，绝不接收金额；customerId 可选，传了则校验客户存在 */
-export declare const CreateOrderRequestSchema: z.ZodObject<{
+export declare const CreateOrderRequestSchema: z.ZodEffects<z.ZodObject<{
     customerId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-    lines: z.ZodArray<z.ZodObject<{
+    /** 由报价单转单：行与客户取自报价单本身（见 quotation.ts 转单说明） */
+    quotationId: z.ZodOptional<z.ZodString>;
+    lines: z.ZodOptional<z.ZodArray<z.ZodObject<{
         skuId: z.ZodString;
         quantity: z.ZodNumber;
     }, "strip", z.ZodTypeAny, {
@@ -140,21 +142,56 @@ export declare const CreateOrderRequestSchema: z.ZodObject<{
     }, {
         skuId: string;
         quantity: number;
-    }>, "many">;
+    }>, "many">>;
 }, "strip", z.ZodTypeAny, {
-    lines: {
+    customerId?: string | null | undefined;
+    lines?: {
         skuId: string;
         quantity: number;
-    }[];
-    customerId?: string | null | undefined;
+    }[] | undefined;
+    quotationId?: string | undefined;
 }, {
-    lines: {
+    customerId?: string | null | undefined;
+    lines?: {
         skuId: string;
         quantity: number;
-    }[];
+    }[] | undefined;
+    quotationId?: string | undefined;
+}>, {
     customerId?: string | null | undefined;
+    lines?: {
+        skuId: string;
+        quantity: number;
+    }[] | undefined;
+    quotationId?: string | undefined;
+}, {
+    customerId?: string | null | undefined;
+    lines?: {
+        skuId: string;
+        quantity: number;
+    }[] | undefined;
+    quotationId?: string | undefined;
 }>;
 export type CreateOrderRequest = z.infer<typeof CreateOrderRequestSchema>;
+/**
+ * PATCH /sales/orders/:id 的 body：确认 / 履约 / 取消三个操作共用一个 body（RESTful，
+ * 不再为 confirm / fulfill / cancel 各建动作端点与请求 schema）。
+ * - status 只接受 confirmed / fulfilled / cancelled——paid 只能由收款单确认/核销的
+ *   副作用产生，不可由订单 PATCH 直达；draft 是建单时的初始状态，不可由 PATCH 回到草稿。
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ */
+export declare const UpdateOrderRequestSchema: z.ZodEffects<z.ZodObject<{
+    status: z.ZodOptional<z.ZodEnum<["confirmed", "fulfilled", "cancelled"]>>;
+}, "strip", z.ZodTypeAny, {
+    status?: "confirmed" | "fulfilled" | "cancelled" | undefined;
+}, {
+    status?: "confirmed" | "fulfilled" | "cancelled" | undefined;
+}>, {
+    status?: "confirmed" | "fulfilled" | "cancelled" | undefined;
+}, {
+    status?: "confirmed" | "fulfilled" | "cancelled" | undefined;
+}>;
+export type UpdateOrderRequest = z.infer<typeof UpdateOrderRequestSchema>;
 export declare const SalesOrderPageSchema: z.ZodObject<{
     items: z.ZodArray<z.ZodObject<{
         id: z.ZodString;

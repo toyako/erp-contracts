@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.InvoicePageSchema = exports.CreateInvoiceRequestSchema = exports.InvoiceSchema = exports.INVOICE_TRANSITIONS = exports.InvoiceStatusSchema = exports.InvoiceTypeSchema = void 0;
+exports.InvoicePageSchema = exports.UpdateInvoiceRequestSchema = exports.CreateInvoiceRequestSchema = exports.InvoiceSchema = exports.INVOICE_TRANSITIONS = exports.InvoiceStatusSchema = exports.InvoiceTypeSchema = void 0;
 const zod_1 = require("zod");
 const common_1 = require("./common");
 /** 发票类型：增值税专票 / 增值税普票 / 收据 */
@@ -37,5 +37,18 @@ exports.CreateInvoiceRequestSchema = zod_1.z.object({
     amount: common_1.MoneySchema.refine((m) => m.amount > 0, '开票金额必须大于 0'),
     type: exports.InvoiceTypeSchema.optional(),
     title: zod_1.z.string().max(200, '抬头最多 200 字').optional(),
+});
+/**
+ * PATCH /invoices/:id 的 body：开票 / 作废 / 取消共用一个 body（RESTful）。
+ * - status 只接受 issued / voided / cancelled——draft 是初始状态，不可由 PATCH 回到草稿；
+ *   voided 与 cancelled 是两条互斥终态路径，不可互换（issued 只能 void，draft 只能 cancel）。
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ */
+exports.UpdateInvoiceRequestSchema = zod_1.z
+    .object({
+    status: zod_1.z.enum(['issued', 'voided', 'cancelled']).optional(),
+})
+    .refine((v) => v.status !== undefined, {
+    message: '至少要带 status',
 });
 exports.InvoicePageSchema = (0, common_1.pageResult)(exports.InvoiceSchema);

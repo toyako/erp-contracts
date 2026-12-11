@@ -45,5 +45,20 @@ export const CreateInvoiceRequestSchema = z.object({
 });
 export type CreateInvoiceRequest = z.infer<typeof CreateInvoiceRequestSchema>;
 
+/**
+ * PATCH /invoices/:id 的 body：开票 / 作废 / 取消共用一个 body（RESTful）。
+ * - status 只接受 issued / voided / cancelled——draft 是初始状态，不可由 PATCH 回到草稿；
+ *   voided 与 cancelled 是两条互斥终态路径，不可互换（issued 只能 void，draft 只能 cancel）。
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ */
+export const UpdateInvoiceRequestSchema = z
+  .object({
+    status: z.enum(['issued', 'voided', 'cancelled']).optional(),
+  })
+  .refine((v) => v.status !== undefined, {
+    message: '至少要带 status',
+  });
+export type UpdateInvoiceRequest = z.infer<typeof UpdateInvoiceRequestSchema>;
+
 export const InvoicePageSchema = pageResult(InvoiceSchema);
 export type InvoicePage = z.infer<typeof InvoicePageSchema>;

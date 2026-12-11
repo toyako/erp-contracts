@@ -35,8 +35,8 @@ export declare const ExchangeSchema: z.ZodObject<{
     status: "received" | "cancelled" | "approved" | "rejected" | "requested" | "exchanged";
     id: string;
     tenantId: string;
-    orderId: string;
     createdAt: string;
+    orderId: string;
     rejectReason: string | null;
     receivedAt: string | null;
     exchangeNo: string;
@@ -53,8 +53,8 @@ export declare const ExchangeSchema: z.ZodObject<{
     status: "received" | "cancelled" | "approved" | "rejected" | "requested" | "exchanged";
     id: string;
     tenantId: string;
-    orderId: string;
     createdAt: string;
+    orderId: string;
     rejectReason: string | null;
     receivedAt: string | null;
     exchangeNo: string;
@@ -78,6 +78,30 @@ export declare const RejectExchangeRequestSchema: z.ZodObject<{
     reason: string;
 }>;
 export type RejectExchangeRequest = z.infer<typeof RejectExchangeRequestSchema>;
+/**
+ * PATCH /sales/exchanges/:id 的 body：审核 / 驳回 / 收货 / 换货 / 取消共用一个 body（RESTful）。
+ * - status 只接受 approved / rejected / received / exchanged / cancelled——requested 是
+ *   初始状态，不可由 PATCH 回到。
+ * - status='rejected' 时 reason 必填（约束复用 RejectExchangeRequestSchema，1–200 字）；
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ */
+export declare const UpdateExchangeRequestSchema: z.ZodEffects<z.ZodObject<{
+    status: z.ZodOptional<z.ZodEnum<["approved", "rejected", "received", "exchanged", "cancelled"]>>;
+    reason: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    status?: "received" | "cancelled" | "approved" | "rejected" | "exchanged" | undefined;
+    reason?: string | undefined;
+}, {
+    status?: "received" | "cancelled" | "approved" | "rejected" | "exchanged" | undefined;
+    reason?: string | undefined;
+}>, {
+    status?: "received" | "cancelled" | "approved" | "rejected" | "exchanged" | undefined;
+    reason?: string | undefined;
+}, {
+    status?: "received" | "cancelled" | "approved" | "rejected" | "exchanged" | undefined;
+    reason?: string | undefined;
+}>;
+export type UpdateExchangeRequest = z.infer<typeof UpdateExchangeRequestSchema>;
 export declare const CreateExchangeRequestSchema: z.ZodObject<{
     orderId: z.ZodString;
     returnSkuId: z.ZodString;
@@ -129,8 +153,8 @@ export declare const ExchangePageSchema: z.ZodObject<{
         status: "received" | "cancelled" | "approved" | "rejected" | "requested" | "exchanged";
         id: string;
         tenantId: string;
-        orderId: string;
         createdAt: string;
+        orderId: string;
         rejectReason: string | null;
         receivedAt: string | null;
         exchangeNo: string;
@@ -147,8 +171,8 @@ export declare const ExchangePageSchema: z.ZodObject<{
         status: "received" | "cancelled" | "approved" | "rejected" | "requested" | "exchanged";
         id: string;
         tenantId: string;
-        orderId: string;
         createdAt: string;
+        orderId: string;
         rejectReason: string | null;
         receivedAt: string | null;
         exchangeNo: string;
@@ -172,8 +196,8 @@ export declare const ExchangePageSchema: z.ZodObject<{
         status: "received" | "cancelled" | "approved" | "rejected" | "requested" | "exchanged";
         id: string;
         tenantId: string;
-        orderId: string;
         createdAt: string;
+        orderId: string;
         rejectReason: string | null;
         receivedAt: string | null;
         exchangeNo: string;
@@ -195,8 +219,8 @@ export declare const ExchangePageSchema: z.ZodObject<{
         status: "received" | "cancelled" | "approved" | "rejected" | "requested" | "exchanged";
         id: string;
         tenantId: string;
-        orderId: string;
         createdAt: string;
+        orderId: string;
         rejectReason: string | null;
         receivedAt: string | null;
         exchangeNo: string;

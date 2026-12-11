@@ -40,6 +40,36 @@ export const RejectRmaRequestSchema = z.object({
 });
 export type RejectRmaRequest = z.infer<typeof RejectRmaRequestSchema>;
 
+/**
+ * PATCH /rmas/:id 的 body：审核 / 驳回 / 收货 / 退款 / 取消共用一个 body（RESTful）。
+ * - status 只接受 approved / rejected / received / refunded / cancelled——requested 是
+ *   初始状态，不可由 PATCH 回到。
+ * - status='rejected' 时 reason 必填（约束复用 RejectRmaRequestSchema，1–200 字）；
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ */
+export const UpdateRmaRequestSchema = z
+  .object({
+    status: z.enum(['approved', 'rejected', 'received', 'refunded', 'cancelled']).optional(),
+    reason: z.string().min(1, '拒绝原因不能为空').max(200, '拒绝原因最多 200 字').optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.status === undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: '至少要带 status',
+        path: ['status'],
+      });
+    }
+    if (v.status === 'rejected' && v.reason === undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: '拒绝原因不能为空',
+        path: ['reason'],
+      });
+    }
+  });
+export type UpdateRmaRequest = z.infer<typeof UpdateRmaRequestSchema>;
+
 export const CreateRmaRequestSchema = z.object({
   orderId: IdSchema,
   skuId: IdSchema,

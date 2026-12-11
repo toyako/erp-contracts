@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ExchangePageSchema = exports.CreateExchangeRequestSchema = exports.RejectExchangeRequestSchema = exports.ExchangeSchema = exports.EXCHANGE_TRANSITIONS = exports.ExchangeStatusSchema = void 0;
+exports.ExchangePageSchema = exports.CreateExchangeRequestSchema = exports.UpdateExchangeRequestSchema = exports.RejectExchangeRequestSchema = exports.ExchangeSchema = exports.EXCHANGE_TRANSITIONS = exports.ExchangeStatusSchema = void 0;
 const zod_1 = require("zod");
 const common_1 = require("./common");
 /** 换货：requested -> approved -> received -> exchanged；requested -> rejected；requested/approved/received -> cancelled */
@@ -36,6 +36,34 @@ exports.ExchangeSchema = zod_1.z.object({
 /** 拒绝换货：原因必填（1–200 字），落库到 rejectReason */
 exports.RejectExchangeRequestSchema = zod_1.z.object({
     reason: zod_1.z.string().min(1, '拒绝原因不能为空').max(200, '拒绝原因最多 200 字'),
+});
+/**
+ * PATCH /sales/exchanges/:id 的 body：审核 / 驳回 / 收货 / 换货 / 取消共用一个 body（RESTful）。
+ * - status 只接受 approved / rejected / received / exchanged / cancelled——requested 是
+ *   初始状态，不可由 PATCH 回到。
+ * - status='rejected' 时 reason 必填（约束复用 RejectExchangeRequestSchema，1–200 字）；
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ */
+exports.UpdateExchangeRequestSchema = zod_1.z
+    .object({
+    status: zod_1.z.enum(['approved', 'rejected', 'received', 'exchanged', 'cancelled']).optional(),
+    reason: zod_1.z.string().min(1, '拒绝原因不能为空').max(200, '拒绝原因最多 200 字').optional(),
+})
+    .superRefine((v, ctx) => {
+    if (v.status === undefined) {
+        ctx.addIssue({
+            code: zod_1.z.ZodIssueCode.custom,
+            message: '至少要带 status',
+            path: ['status'],
+        });
+    }
+    if (v.status === 'rejected' && v.reason === undefined) {
+        ctx.addIssue({
+            code: zod_1.z.ZodIssueCode.custom,
+            message: '拒绝原因不能为空',
+            path: ['reason'],
+        });
+    }
 });
 exports.CreateExchangeRequestSchema = zod_1.z.object({
     orderId: common_1.IdSchema,

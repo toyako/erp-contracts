@@ -54,17 +54,35 @@ export const CreateQuotationRequestSchema = z.object({
 export type CreateQuotationRequest = z.infer<typeof CreateQuotationRequestSchema>;
 
 /** 草稿报价可改客户与行；行价重算；报价不占库存，改行不碰库存 */
-export const UpdateQuotationRequestSchema = z.object({
-  customerId: IdSchema.nullable().optional(),
-  lines: z
-    .array(z.object({ skuId: IdSchema, quantity: z.number().int().positive() }))
-    .min(1),
-});
+export const UpdateQuotationRequestSchema = z
+  .object({
+    customerId: IdSchema.nullable().optional(),
+    lines: z
+      .array(z.object({ skuId: IdSchema, quantity: z.number().int().positive() }))
+      .min(1)
+      .optional(),
+    /** PATCH /sales/quotations/:id 的目标状态：发送 / 确认 / 失效，与改行共用一个 body */
+    status: z.enum(['sent', 'confirmed', 'expired']).optional(),
+  })
+  .superRefine((v, ctx) => {
+    // 改状态与改客户/行互斥：同传拒绝
+    if (v.status !== undefined && (v.lines !== undefined || v.customerId !== undefined)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: '改状态时不能同时改客户或行',
+        path: ['status'],
+      });
+    }
+    // 空 body 拒绝
+    if (v.status === undefined && v.lines === undefined && v.customerId === undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: '至少要带 status、lines 或 customerId 其中之一',
+        path: [],
+      });
+    }
+  });
 export type UpdateQuotationRequest = z.infer<typeof UpdateQuotationRequestSchema>;
-
-/** 转订单不带参数：客户与行取自报价单本身，建单复用销售订单逻辑 */
-export const ConvertQuotationRequestSchema = z.object({});
-export type ConvertQuotationRequest = z.infer<typeof ConvertQuotationRequestSchema>;
 
 export const QuotationPageSchema = pageResult(QuotationSchema);
 export type QuotationPage = z.infer<typeof QuotationPageSchema>;

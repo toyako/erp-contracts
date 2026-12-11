@@ -41,8 +41,8 @@ export declare const InvoiceSchema: z.ZodObject<{
     };
     id: string;
     tenantId: string;
-    orderId: string;
     createdAt: string;
+    orderId: string;
     orderNo: string;
     customerId: string | null;
     invoiceNo: string;
@@ -57,8 +57,8 @@ export declare const InvoiceSchema: z.ZodObject<{
     };
     id: string;
     tenantId: string;
-    orderId: string;
     createdAt: string;
+    orderId: string;
     orderNo: string;
     customerId: string | null;
     invoiceNo: string;
@@ -105,6 +105,24 @@ export declare const CreateInvoiceRequestSchema: z.ZodObject<{
     title?: string | undefined;
 }>;
 export type CreateInvoiceRequest = z.infer<typeof CreateInvoiceRequestSchema>;
+/**
+ * PATCH /invoices/:id 的 body：开票 / 作废 / 取消共用一个 body（RESTful）。
+ * - status 只接受 issued / voided / cancelled——draft 是初始状态，不可由 PATCH 回到草稿；
+ *   voided 与 cancelled 是两条互斥终态路径，不可互换（issued 只能 void，draft 只能 cancel）。
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ */
+export declare const UpdateInvoiceRequestSchema: z.ZodEffects<z.ZodObject<{
+    status: z.ZodOptional<z.ZodEnum<["issued", "voided", "cancelled"]>>;
+}, "strip", z.ZodTypeAny, {
+    status?: "cancelled" | "issued" | "voided" | undefined;
+}, {
+    status?: "cancelled" | "issued" | "voided" | undefined;
+}>, {
+    status?: "cancelled" | "issued" | "voided" | undefined;
+}, {
+    status?: "cancelled" | "issued" | "voided" | undefined;
+}>;
+export type UpdateInvoiceRequest = z.infer<typeof UpdateInvoiceRequestSchema>;
 export declare const InvoicePageSchema: z.ZodObject<{
     items: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -139,8 +157,8 @@ export declare const InvoicePageSchema: z.ZodObject<{
         };
         id: string;
         tenantId: string;
-        orderId: string;
         createdAt: string;
+        orderId: string;
         orderNo: string;
         customerId: string | null;
         invoiceNo: string;
@@ -155,8 +173,8 @@ export declare const InvoicePageSchema: z.ZodObject<{
         };
         id: string;
         tenantId: string;
-        orderId: string;
         createdAt: string;
+        orderId: string;
         orderNo: string;
         customerId: string | null;
         invoiceNo: string;
@@ -178,8 +196,8 @@ export declare const InvoicePageSchema: z.ZodObject<{
         };
         id: string;
         tenantId: string;
-        orderId: string;
         createdAt: string;
+        orderId: string;
         orderNo: string;
         customerId: string | null;
         invoiceNo: string;
@@ -199,8 +217,8 @@ export declare const InvoicePageSchema: z.ZodObject<{
         };
         id: string;
         tenantId: string;
-        orderId: string;
         createdAt: string;
+        orderId: string;
         orderNo: string;
         customerId: string | null;
         invoiceNo: string;

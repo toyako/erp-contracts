@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ReceivePurchaseOrderRequestSchema = exports.RejectPurchaseOrderRequestSchema = exports.PurchaseOrderPageSchema = exports.CreatePurchaseOrderRequestSchema = exports.PurchaseOrderSchema = exports.PurchaseOrderLineSchema = exports.PURCHASE_ORDER_TRANSITIONS = exports.PurchaseOrderStatusSchema = exports.UpdateSupplierRequestSchema = exports.CreateSupplierRequestSchema = exports.SupplierSchema = void 0;
+exports.ReceivePurchaseOrderRequestSchema = exports.UpdatePurchaseOrderRequestSchema = exports.RejectPurchaseOrderRequestSchema = exports.PurchaseOrderPageSchema = exports.CreatePurchaseOrderRequestSchema = exports.PurchaseOrderSchema = exports.PurchaseOrderLineSchema = exports.PURCHASE_ORDER_TRANSITIONS = exports.PurchaseOrderStatusSchema = exports.UpdateSupplierRequestSchema = exports.CreateSupplierRequestSchema = exports.SupplierSchema = void 0;
 const zod_1 = require("zod");
 const common_1 = require("./common");
 /** 供应商（采购上下文） */
@@ -76,12 +76,40 @@ exports.RejectPurchaseOrderRequestSchema = zod_1.z.object({
     reason: zod_1.z.string().min(1, '驳回原因不能为空').max(256),
 });
 /**
- * 入库请求：lines 缺省 = 整单收完（老行为，兼容冒烟与旧调用）；
- * 传 lines = 按行收指定数量（每行须 >0 且 ≤ 剩余量）。
- * 整个 body 可缺省（空 body 解析为 {}，即整单收完）。
+ * PATCH /purchase/orders/:id 的 body：提交 / 审核 / 驳回 / 取消共用一个 body（RESTful）。
+ * - status 只接受 submitted / approved / rejected / cancelled——partially_received /
+ *   received 只能由入库派生，不可由 PATCH 直达；draft 是初始状态，不可由 PATCH 回到草稿。
+ * - status='rejected' 时 reason 必填（约束复用 RejectPurchaseOrderRequestSchema，1–256 字）；
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
  */
-exports.ReceivePurchaseOrderRequestSchema = zod_1.z
+exports.UpdatePurchaseOrderRequestSchema = zod_1.z
     .object({
+    status: zod_1.z.enum(['submitted', 'approved', 'rejected', 'cancelled']).optional(),
+    reason: zod_1.z.string().min(1, '驳回原因不能为空').max(256).optional(),
+})
+    .superRefine((v, ctx) => {
+    if (v.status === undefined) {
+        ctx.addIssue({
+            code: zod_1.z.ZodIssueCode.custom,
+            message: '至少要带 status',
+            path: ['status'],
+        });
+    }
+    if (v.status === 'rejected' && v.reason === undefined) {
+        ctx.addIssue({
+            code: zod_1.z.ZodIssueCode.custom,
+            message: '驳回原因不能为空',
+            path: ['reason'],
+        });
+    }
+});
+/**
+ * 入库请求（POST /purchase/receipts 的 body）：purchaseOrderId 必填，指明入库针对哪张采购单；
+ * lines 缺省 = 整单收完（老行为，兼容冒烟与旧调用）；
+ * 传 lines = 按行收指定数量（每行须 >0 且 ≤ 剩余量）。
+ */
+exports.ReceivePurchaseOrderRequestSchema = zod_1.z.object({
+    purchaseOrderId: common_1.IdSchema,
     lines: zod_1.z
         .array(zod_1.z.object({
         skuId: common_1.IdSchema,
@@ -89,5 +117,4 @@ exports.ReceivePurchaseOrderRequestSchema = zod_1.z
     }))
         .min(1)
         .optional(),
-})
-    .default({});
+});

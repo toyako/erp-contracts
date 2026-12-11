@@ -30,37 +30,37 @@ export declare const RmaSchema: z.ZodObject<{
     createdAt: z.ZodString;
     receivedAt: z.ZodNullable<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    status: "received" | "cancelled" | "requested" | "approved" | "rejected" | "refunded";
+    status: "received" | "cancelled" | "approved" | "rejected" | "requested" | "refunded";
     id: string;
     tenantId: string;
+    createdAt: string;
     skuId: string;
     quantity: number;
     orderId: string;
-    createdAt: string;
-    rmaNo: string;
+    rejectReason: string | null;
     reason: string;
+    receivedAt: string | null;
+    rmaNo: string;
     refundAmount: {
         amount: number;
         currency: string;
     };
-    rejectReason: string | null;
-    receivedAt: string | null;
 }, {
-    status: "received" | "cancelled" | "requested" | "approved" | "rejected" | "refunded";
+    status: "received" | "cancelled" | "approved" | "rejected" | "requested" | "refunded";
     id: string;
     tenantId: string;
+    createdAt: string;
     skuId: string;
     quantity: number;
     orderId: string;
-    createdAt: string;
-    rmaNo: string;
+    rejectReason: string | null;
     reason: string;
+    receivedAt: string | null;
+    rmaNo: string;
     refundAmount: {
         amount: number;
         currency: string;
     };
-    rejectReason: string | null;
-    receivedAt: string | null;
 }>;
 export type Rma = z.infer<typeof RmaSchema>;
 /** 拒绝退货：原因必填（1–200 字），落库到 rejectReason */
@@ -72,6 +72,30 @@ export declare const RejectRmaRequestSchema: z.ZodObject<{
     reason: string;
 }>;
 export type RejectRmaRequest = z.infer<typeof RejectRmaRequestSchema>;
+/**
+ * PATCH /rmas/:id 的 body：审核 / 驳回 / 收货 / 退款 / 取消共用一个 body（RESTful）。
+ * - status 只接受 approved / rejected / received / refunded / cancelled——requested 是
+ *   初始状态，不可由 PATCH 回到。
+ * - status='rejected' 时 reason 必填（约束复用 RejectRmaRequestSchema，1–200 字）；
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ */
+export declare const UpdateRmaRequestSchema: z.ZodEffects<z.ZodObject<{
+    status: z.ZodOptional<z.ZodEnum<["approved", "rejected", "received", "refunded", "cancelled"]>>;
+    reason: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    status?: "received" | "cancelled" | "approved" | "rejected" | "refunded" | undefined;
+    reason?: string | undefined;
+}, {
+    status?: "received" | "cancelled" | "approved" | "rejected" | "refunded" | undefined;
+    reason?: string | undefined;
+}>, {
+    status?: "received" | "cancelled" | "approved" | "rejected" | "refunded" | undefined;
+    reason?: string | undefined;
+}, {
+    status?: "received" | "cancelled" | "approved" | "rejected" | "refunded" | undefined;
+    reason?: string | undefined;
+}>;
+export type UpdateRmaRequest = z.infer<typeof UpdateRmaRequestSchema>;
 export declare const CreateRmaRequestSchema: z.ZodObject<{
     orderId: z.ZodString;
     skuId: z.ZodString;
@@ -115,37 +139,37 @@ export declare const RmaPageSchema: z.ZodObject<{
         createdAt: z.ZodString;
         receivedAt: z.ZodNullable<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        status: "received" | "cancelled" | "requested" | "approved" | "rejected" | "refunded";
+        status: "received" | "cancelled" | "approved" | "rejected" | "requested" | "refunded";
         id: string;
         tenantId: string;
+        createdAt: string;
         skuId: string;
         quantity: number;
         orderId: string;
-        createdAt: string;
-        rmaNo: string;
+        rejectReason: string | null;
         reason: string;
+        receivedAt: string | null;
+        rmaNo: string;
         refundAmount: {
             amount: number;
             currency: string;
         };
-        rejectReason: string | null;
-        receivedAt: string | null;
     }, {
-        status: "received" | "cancelled" | "requested" | "approved" | "rejected" | "refunded";
+        status: "received" | "cancelled" | "approved" | "rejected" | "requested" | "refunded";
         id: string;
         tenantId: string;
+        createdAt: string;
         skuId: string;
         quantity: number;
         orderId: string;
-        createdAt: string;
-        rmaNo: string;
+        rejectReason: string | null;
         reason: string;
+        receivedAt: string | null;
+        rmaNo: string;
         refundAmount: {
             amount: number;
             currency: string;
         };
-        rejectReason: string | null;
-        receivedAt: string | null;
     }>, "many">;
     total: z.ZodNumber;
     page: z.ZodNumber;
@@ -154,42 +178,42 @@ export declare const RmaPageSchema: z.ZodObject<{
     page: number;
     pageSize: number;
     items: {
-        status: "received" | "cancelled" | "requested" | "approved" | "rejected" | "refunded";
+        status: "received" | "cancelled" | "approved" | "rejected" | "requested" | "refunded";
         id: string;
         tenantId: string;
+        createdAt: string;
         skuId: string;
         quantity: number;
         orderId: string;
-        createdAt: string;
-        rmaNo: string;
+        rejectReason: string | null;
         reason: string;
+        receivedAt: string | null;
+        rmaNo: string;
         refundAmount: {
             amount: number;
             currency: string;
         };
-        rejectReason: string | null;
-        receivedAt: string | null;
     }[];
     total: number;
 }, {
     page: number;
     pageSize: number;
     items: {
-        status: "received" | "cancelled" | "requested" | "approved" | "rejected" | "refunded";
+        status: "received" | "cancelled" | "approved" | "rejected" | "requested" | "refunded";
         id: string;
         tenantId: string;
+        createdAt: string;
         skuId: string;
         quantity: number;
         orderId: string;
-        createdAt: string;
-        rmaNo: string;
+        rejectReason: string | null;
         reason: string;
+        receivedAt: string | null;
+        rmaNo: string;
         refundAmount: {
             amount: number;
             currency: string;
         };
-        rejectReason: string | null;
-        receivedAt: string | null;
     }[];
     total: number;
 }>;

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.QuotationPageSchema = exports.ConvertQuotationRequestSchema = exports.UpdateQuotationRequestSchema = exports.CreateQuotationRequestSchema = exports.QuotationSchema = exports.QuotationLineSchema = exports.QUOTATION_TRANSITIONS = exports.QuotationStatusSchema = void 0;
+exports.QuotationPageSchema = exports.UpdateQuotationRequestSchema = exports.CreateQuotationRequestSchema = exports.QuotationSchema = exports.QuotationLineSchema = exports.QUOTATION_TRANSITIONS = exports.QuotationStatusSchema = void 0;
 const zod_1 = require("zod");
 const common_1 = require("./common");
 exports.QuotationStatusSchema = zod_1.z.enum(['draft', 'sent', 'confirmed', 'expired']);
@@ -47,12 +47,32 @@ exports.CreateQuotationRequestSchema = zod_1.z.object({
         .min(1),
 });
 /** 草稿报价可改客户与行；行价重算；报价不占库存，改行不碰库存 */
-exports.UpdateQuotationRequestSchema = zod_1.z.object({
+exports.UpdateQuotationRequestSchema = zod_1.z
+    .object({
     customerId: common_1.IdSchema.nullable().optional(),
     lines: zod_1.z
         .array(zod_1.z.object({ skuId: common_1.IdSchema, quantity: zod_1.z.number().int().positive() }))
-        .min(1),
+        .min(1)
+        .optional(),
+    /** PATCH /sales/quotations/:id 的目标状态：发送 / 确认 / 失效，与改行共用一个 body */
+    status: zod_1.z.enum(['sent', 'confirmed', 'expired']).optional(),
+})
+    .superRefine((v, ctx) => {
+    // 改状态与改客户/行互斥：同传拒绝
+    if (v.status !== undefined && (v.lines !== undefined || v.customerId !== undefined)) {
+        ctx.addIssue({
+            code: zod_1.z.ZodIssueCode.custom,
+            message: '改状态时不能同时改客户或行',
+            path: ['status'],
+        });
+    }
+    // 空 body 拒绝
+    if (v.status === undefined && v.lines === undefined && v.customerId === undefined) {
+        ctx.addIssue({
+            code: zod_1.z.ZodIssueCode.custom,
+            message: '至少要带 status、lines 或 customerId 其中之一',
+            path: [],
+        });
+    }
 });
-/** 转订单不带参数：客户与行取自报价单本身，建单复用销售订单逻辑 */
-exports.ConvertQuotationRequestSchema = zod_1.z.object({});
 exports.QuotationPageSchema = (0, common_1.pageResult)(exports.QuotationSchema);

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ShipmentPageSchema = exports.ShipShipmentRequestSchema = exports.CreateShipmentRequestSchema = exports.ShipmentSchema = exports.ShipmentLineSchema = exports.SHIPMENT_TRANSITIONS = exports.ShipmentStatusSchema = void 0;
+exports.ShipmentPageSchema = exports.UpdateShipmentRequestSchema = exports.ShipShipmentRequestSchema = exports.CreateShipmentRequestSchema = exports.ShipmentSchema = exports.ShipmentLineSchema = exports.SHIPMENT_TRANSITIONS = exports.ShipmentStatusSchema = void 0;
 const zod_1 = require("zod");
 const common_1 = require("./common");
 /** 发货单：draft -> picking -> packed -> shipped -> delivered；draft/picking/packed -> cancelled */
@@ -43,5 +43,44 @@ exports.CreateShipmentRequestSchema = zod_1.z.object({
 exports.ShipShipmentRequestSchema = zod_1.z.object({
     carrier: zod_1.z.string().min(1, '承运商不能为空').max(64),
     trackingNo: zod_1.z.string().min(1, '物流单号不能为空').max(64),
+});
+/**
+ * PATCH /shipments/:id 的 body：拣货 / 打包 / 发货 / 送达 / 取消共用一个 body（RESTful）。
+ * - status 只接受 picking / packed / shipped / delivered / cancelled——draft 是初始状态，
+ *   不可由 PATCH 回到草稿。
+ * - status='shipped' 时 carrier 与 trackingNo 均必填（约束复用 ShipShipmentRequestSchema，
+ *   各 1–64 字）；
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ */
+exports.UpdateShipmentRequestSchema = zod_1.z
+    .object({
+    status: zod_1.z.enum(['picking', 'packed', 'shipped', 'delivered', 'cancelled']).optional(),
+    carrier: zod_1.z.string().min(1, '承运商不能为空').max(64).optional(),
+    trackingNo: zod_1.z.string().min(1, '物流单号不能为空').max(64).optional(),
+})
+    .superRefine((v, ctx) => {
+    if (v.status === undefined) {
+        ctx.addIssue({
+            code: zod_1.z.ZodIssueCode.custom,
+            message: '至少要带 status',
+            path: ['status'],
+        });
+    }
+    if (v.status === 'shipped') {
+        if (v.carrier === undefined) {
+            ctx.addIssue({
+                code: zod_1.z.ZodIssueCode.custom,
+                message: '承运商不能为空',
+                path: ['carrier'],
+            });
+        }
+        if (v.trackingNo === undefined) {
+            ctx.addIssue({
+                code: zod_1.z.ZodIssueCode.custom,
+                message: '物流单号不能为空',
+                path: ['trackingNo'],
+            });
+        }
+    }
 });
 exports.ShipmentPageSchema = (0, common_1.pageResult)(exports.ShipmentSchema);

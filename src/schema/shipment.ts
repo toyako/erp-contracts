@@ -53,5 +53,46 @@ export const ShipShipmentRequestSchema = z.object({
 });
 export type ShipShipmentRequest = z.infer<typeof ShipShipmentRequestSchema>;
 
+/**
+ * PATCH /shipments/:id 的 body：拣货 / 打包 / 发货 / 送达 / 取消共用一个 body（RESTful）。
+ * - status 只接受 picking / packed / shipped / delivered / cancelled——draft 是初始状态，
+ *   不可由 PATCH 回到草稿。
+ * - status='shipped' 时 carrier 与 trackingNo 均必填（约束复用 ShipShipmentRequestSchema，
+ *   各 1–64 字）；
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ */
+export const UpdateShipmentRequestSchema = z
+  .object({
+    status: z.enum(['picking', 'packed', 'shipped', 'delivered', 'cancelled']).optional(),
+    carrier: z.string().min(1, '承运商不能为空').max(64).optional(),
+    trackingNo: z.string().min(1, '物流单号不能为空').max(64).optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.status === undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: '至少要带 status',
+        path: ['status'],
+      });
+    }
+    if (v.status === 'shipped') {
+      if (v.carrier === undefined) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: '承运商不能为空',
+          path: ['carrier'],
+        });
+      }
+      if (v.trackingNo === undefined) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: '物流单号不能为空',
+          path: ['trackingNo'],
+        });
+      }
+    }
+  });
+export type UpdateShipmentRequest = z.infer<typeof UpdateShipmentRequestSchema>;
+
 export const ShipmentPageSchema = pageResult(ShipmentSchema);
 export type ShipmentPage = z.infer<typeof ShipmentPageSchema>;

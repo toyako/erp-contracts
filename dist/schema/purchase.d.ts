@@ -406,11 +406,36 @@ export declare const RejectPurchaseOrderRequestSchema: z.ZodObject<{
 }>;
 export type RejectPurchaseOrderRequest = z.infer<typeof RejectPurchaseOrderRequestSchema>;
 /**
- * 入库请求：lines 缺省 = 整单收完（老行为，兼容冒烟与旧调用）；
- * 传 lines = 按行收指定数量（每行须 >0 且 ≤ 剩余量）。
- * 整个 body 可缺省（空 body 解析为 {}，即整单收完）。
+ * PATCH /purchase/orders/:id 的 body：提交 / 审核 / 驳回 / 取消共用一个 body（RESTful）。
+ * - status 只接受 submitted / approved / rejected / cancelled——partially_received /
+ *   received 只能由入库派生，不可由 PATCH 直达；draft 是初始状态，不可由 PATCH 回到草稿。
+ * - status='rejected' 时 reason 必填（约束复用 RejectPurchaseOrderRequestSchema，1–256 字）；
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
  */
-export declare const ReceivePurchaseOrderRequestSchema: z.ZodDefault<z.ZodObject<{
+export declare const UpdatePurchaseOrderRequestSchema: z.ZodEffects<z.ZodObject<{
+    status: z.ZodOptional<z.ZodEnum<["submitted", "approved", "rejected", "cancelled"]>>;
+    reason: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    status?: "cancelled" | "submitted" | "approved" | "rejected" | undefined;
+    reason?: string | undefined;
+}, {
+    status?: "cancelled" | "submitted" | "approved" | "rejected" | undefined;
+    reason?: string | undefined;
+}>, {
+    status?: "cancelled" | "submitted" | "approved" | "rejected" | undefined;
+    reason?: string | undefined;
+}, {
+    status?: "cancelled" | "submitted" | "approved" | "rejected" | undefined;
+    reason?: string | undefined;
+}>;
+export type UpdatePurchaseOrderRequest = z.infer<typeof UpdatePurchaseOrderRequestSchema>;
+/**
+ * 入库请求（POST /purchase/receipts 的 body）：purchaseOrderId 必填，指明入库针对哪张采购单；
+ * lines 缺省 = 整单收完（老行为，兼容冒烟与旧调用）；
+ * 传 lines = 按行收指定数量（每行须 >0 且 ≤ 剩余量）。
+ */
+export declare const ReceivePurchaseOrderRequestSchema: z.ZodObject<{
+    purchaseOrderId: z.ZodString;
     lines: z.ZodOptional<z.ZodArray<z.ZodObject<{
         skuId: z.ZodString;
         quantity: z.ZodNumber;
@@ -422,14 +447,16 @@ export declare const ReceivePurchaseOrderRequestSchema: z.ZodDefault<z.ZodObject
         quantity: number;
     }>, "many">>;
 }, "strip", z.ZodTypeAny, {
+    purchaseOrderId: string;
     lines?: {
         skuId: string;
         quantity: number;
     }[] | undefined;
 }, {
+    purchaseOrderId: string;
     lines?: {
         skuId: string;
         quantity: number;
     }[] | undefined;
-}>>;
+}>;
 export type ReceivePurchaseOrderRequest = z.infer<typeof ReceivePurchaseOrderRequestSchema>;

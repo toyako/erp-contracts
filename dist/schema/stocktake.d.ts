@@ -24,26 +24,26 @@ export declare const StocktakeSchema: z.ZodObject<{
     status: "draft" | "confirmed" | "cancelled";
     id: string;
     tenantId: string;
+    createdAt: string;
     skuId: string;
     lotId: string;
-    createdAt: string;
+    confirmedAt: string | null;
     stocktakeNo: string;
     countedQty: number;
     systemQty: number;
     difference: number;
-    confirmedAt: string | null;
 }, {
     status: "draft" | "confirmed" | "cancelled";
     id: string;
     tenantId: string;
+    createdAt: string;
     skuId: string;
     lotId: string;
-    createdAt: string;
+    confirmedAt: string | null;
     stocktakeNo: string;
     countedQty: number;
     systemQty: number;
     difference: number;
-    confirmedAt: string | null;
 }>;
 export type Stocktake = z.infer<typeof StocktakeSchema>;
 export declare const CreateStocktakeRequestSchema: z.ZodObject<{
@@ -57,6 +57,23 @@ export declare const CreateStocktakeRequestSchema: z.ZodObject<{
     countedQty: number;
 }>;
 export type CreateStocktakeRequest = z.infer<typeof CreateStocktakeRequestSchema>;
+/**
+ * PATCH /stocktakes/:id 的 body：确认 / 取消共用一个 body（RESTful）。
+ * - status 只接受 confirmed / cancelled——draft 是初始状态，不可由 PATCH 回到草稿。
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ */
+export declare const UpdateStocktakeRequestSchema: z.ZodEffects<z.ZodObject<{
+    status: z.ZodOptional<z.ZodEnum<["confirmed", "cancelled"]>>;
+}, "strip", z.ZodTypeAny, {
+    status?: "confirmed" | "cancelled" | undefined;
+}, {
+    status?: "confirmed" | "cancelled" | undefined;
+}>, {
+    status?: "confirmed" | "cancelled" | undefined;
+}, {
+    status?: "confirmed" | "cancelled" | undefined;
+}>;
+export type UpdateStocktakeRequest = z.infer<typeof UpdateStocktakeRequestSchema>;
 export declare const StocktakePageSchema: z.ZodObject<{
     items: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -74,26 +91,26 @@ export declare const StocktakePageSchema: z.ZodObject<{
         status: "draft" | "confirmed" | "cancelled";
         id: string;
         tenantId: string;
+        createdAt: string;
         skuId: string;
         lotId: string;
-        createdAt: string;
+        confirmedAt: string | null;
         stocktakeNo: string;
         countedQty: number;
         systemQty: number;
         difference: number;
-        confirmedAt: string | null;
     }, {
         status: "draft" | "confirmed" | "cancelled";
         id: string;
         tenantId: string;
+        createdAt: string;
         skuId: string;
         lotId: string;
-        createdAt: string;
+        confirmedAt: string | null;
         stocktakeNo: string;
         countedQty: number;
         systemQty: number;
         difference: number;
-        confirmedAt: string | null;
     }>, "many">;
     total: z.ZodNumber;
     page: z.ZodNumber;
@@ -105,14 +122,14 @@ export declare const StocktakePageSchema: z.ZodObject<{
         status: "draft" | "confirmed" | "cancelled";
         id: string;
         tenantId: string;
+        createdAt: string;
         skuId: string;
         lotId: string;
-        createdAt: string;
+        confirmedAt: string | null;
         stocktakeNo: string;
         countedQty: number;
         systemQty: number;
         difference: number;
-        confirmedAt: string | null;
     }[];
     total: number;
 }, {
@@ -122,14 +139,14 @@ export declare const StocktakePageSchema: z.ZodObject<{
         status: "draft" | "confirmed" | "cancelled";
         id: string;
         tenantId: string;
+        createdAt: string;
         skuId: string;
         lotId: string;
-        createdAt: string;
+        confirmedAt: string | null;
         stocktakeNo: string;
         countedQty: number;
         systemQty: number;
         difference: number;
-        confirmedAt: string | null;
     }[];
     total: number;
 }>;

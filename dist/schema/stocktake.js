@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.StocktakePageSchema = exports.CreateStocktakeRequestSchema = exports.StocktakeSchema = exports.STOCKTAKE_TRANSITIONS = exports.StocktakeStatusSchema = void 0;
+exports.StocktakePageSchema = exports.UpdateStocktakeRequestSchema = exports.CreateStocktakeRequestSchema = exports.StocktakeSchema = exports.STOCKTAKE_TRANSITIONS = exports.StocktakeStatusSchema = void 0;
 const zod_1 = require("zod");
 const common_1 = require("./common");
 /** 盘点：draft -> confirmed；draft -> cancelled */
@@ -31,5 +31,17 @@ exports.StocktakeSchema = zod_1.z.object({
 exports.CreateStocktakeRequestSchema = zod_1.z.object({
     lotId: common_1.IdSchema,
     countedQty: zod_1.z.number().int().nonnegative(),
+});
+/**
+ * PATCH /stocktakes/:id 的 body：确认 / 取消共用一个 body（RESTful）。
+ * - status 只接受 confirmed / cancelled——draft 是初始状态，不可由 PATCH 回到草稿。
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ */
+exports.UpdateStocktakeRequestSchema = zod_1.z
+    .object({
+    status: zod_1.z.enum(['confirmed', 'cancelled']).optional(),
+})
+    .refine((v) => v.status !== undefined, {
+    message: '至少要带 status',
 });
 exports.StocktakePageSchema = (0, common_1.pageResult)(exports.StocktakeSchema);

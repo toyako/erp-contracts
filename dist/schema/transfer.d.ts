@@ -24,10 +24,10 @@ export declare const TransferSchema: z.ZodObject<{
     status: "draft" | "cancelled" | "submitted" | "approved" | "rejected" | "completed";
     id: string;
     tenantId: string;
-    skuId: string;
-    batchCode: string | null;
-    quantity: number;
     createdAt: string;
+    skuId: string;
+    quantity: number;
+    batchCode: string | null;
     rejectReason: string | null;
     transferNo: string;
     fromLocation: string;
@@ -37,10 +37,10 @@ export declare const TransferSchema: z.ZodObject<{
     status: "draft" | "cancelled" | "submitted" | "approved" | "rejected" | "completed";
     id: string;
     tenantId: string;
-    skuId: string;
-    batchCode: string | null;
-    quantity: number;
     createdAt: string;
+    skuId: string;
+    quantity: number;
+    batchCode: string | null;
     rejectReason: string | null;
     transferNo: string;
     fromLocation: string;
@@ -57,6 +57,30 @@ export declare const RejectTransferRequestSchema: z.ZodObject<{
     reason: string;
 }>;
 export type RejectTransferRequest = z.infer<typeof RejectTransferRequestSchema>;
+/**
+ * PATCH /transfers/:id 的 body：提交 / 审核 / 驳回 / 完成 / 取消共用一个 body（RESTful）。
+ * - status 只接受 submitted / approved / rejected / completed / cancelled——draft 是
+ *   初始状态，不可由 PATCH 回到草稿。
+ * - status='rejected' 时 reason 必填（约束复用 RejectTransferRequestSchema，1–200 字）；
+ * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ */
+export declare const UpdateTransferRequestSchema: z.ZodEffects<z.ZodObject<{
+    status: z.ZodOptional<z.ZodEnum<["submitted", "approved", "rejected", "completed", "cancelled"]>>;
+    reason: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    status?: "cancelled" | "submitted" | "approved" | "rejected" | "completed" | undefined;
+    reason?: string | undefined;
+}, {
+    status?: "cancelled" | "submitted" | "approved" | "rejected" | "completed" | undefined;
+    reason?: string | undefined;
+}>, {
+    status?: "cancelled" | "submitted" | "approved" | "rejected" | "completed" | undefined;
+    reason?: string | undefined;
+}, {
+    status?: "cancelled" | "submitted" | "approved" | "rejected" | "completed" | undefined;
+    reason?: string | undefined;
+}>;
+export type UpdateTransferRequest = z.infer<typeof UpdateTransferRequestSchema>;
 export declare const CreateTransferRequestSchema: z.ZodObject<{
     skuId: z.ZodString;
     fromLocation: z.ZodString;
@@ -94,10 +118,10 @@ export declare const TransferPageSchema: z.ZodObject<{
         status: "draft" | "cancelled" | "submitted" | "approved" | "rejected" | "completed";
         id: string;
         tenantId: string;
-        skuId: string;
-        batchCode: string | null;
-        quantity: number;
         createdAt: string;
+        skuId: string;
+        quantity: number;
+        batchCode: string | null;
         rejectReason: string | null;
         transferNo: string;
         fromLocation: string;
@@ -107,10 +131,10 @@ export declare const TransferPageSchema: z.ZodObject<{
         status: "draft" | "cancelled" | "submitted" | "approved" | "rejected" | "completed";
         id: string;
         tenantId: string;
-        skuId: string;
-        batchCode: string | null;
-        quantity: number;
         createdAt: string;
+        skuId: string;
+        quantity: number;
+        batchCode: string | null;
         rejectReason: string | null;
         transferNo: string;
         fromLocation: string;
@@ -127,10 +151,10 @@ export declare const TransferPageSchema: z.ZodObject<{
         status: "draft" | "cancelled" | "submitted" | "approved" | "rejected" | "completed";
         id: string;
         tenantId: string;
-        skuId: string;
-        batchCode: string | null;
-        quantity: number;
         createdAt: string;
+        skuId: string;
+        quantity: number;
+        batchCode: string | null;
         rejectReason: string | null;
         transferNo: string;
         fromLocation: string;
@@ -145,10 +169,10 @@ export declare const TransferPageSchema: z.ZodObject<{
         status: "draft" | "cancelled" | "submitted" | "approved" | "rejected" | "completed";
         id: string;
         tenantId: string;
-        skuId: string;
-        batchCode: string | null;
-        quantity: number;
         createdAt: string;
+        skuId: string;
+        quantity: number;
+        batchCode: string | null;
         rejectReason: string | null;
         transferNo: string;
         fromLocation: string;
