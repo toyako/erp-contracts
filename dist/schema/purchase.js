@@ -86,6 +86,8 @@ exports.UpdatePurchaseOrderRequestSchema = zod_1.z
     .object({
     status: zod_1.z.enum(['submitted', 'approved', 'rejected', 'cancelled']).optional(),
     reason: zod_1.z.string().min(1, '驳回原因不能为空').max(256).optional(),
+    /** 审批意见：status='approved' 且命中多级审批时记入审批记录（可选） */
+    comment: zod_1.z.string().min(1).max(500).optional(),
 })
     .superRefine((v, ctx) => {
     if (v.status === undefined) {

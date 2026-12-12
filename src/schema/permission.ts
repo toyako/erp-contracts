@@ -13,6 +13,7 @@ import { RoleSchema } from './iam';
 export const PERMISSION_FEATURES = [
   { feature: 'workbench.overview', group: '工作台', label: '经营概览', route: '/erp/workbench/overview' },
   { feature: 'workbench.todo', group: '工作台', label: '待办中心', route: '/erp/workbench/todo' },
+  { feature: 'workbench.approvals', group: '工作台', label: '待我审批', route: '/erp/workbench/todo' },
   { feature: 'product.list', group: '商品中心', label: '商品管理', route: '/erp/product/list' },
   { feature: 'product.categories', group: '商品中心', label: '商品分类', route: '/erp/product/categories' },
   { feature: 'product.prices', group: '商品中心', label: '价格档案', route: '/erp/product/prices' },
@@ -42,7 +43,7 @@ export const PERMISSION_FEATURES = [
 export type PermissionFeature = (typeof PERMISSION_FEATURES)[number]['feature'];
 export type PermissionKey = `${PermissionFeature}:view` | `${PermissionFeature}:edit`;
 
-/** 54 个权限点：27 个 feature × 看/改两档，由 PERMISSION_FEATURES 派生 */
+/** 56 个权限点：28 个 feature × 看/改两档，由 PERMISSION_FEATURES 派生 */
 export const PERMISSION_KEYS = PERMISSION_FEATURES.flatMap((f) => [`${f.feature}:view`, `${f.feature}:edit`] as const) as unknown as readonly [
   PermissionKey,
   ...PermissionKey[],

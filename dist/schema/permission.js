@@ -15,6 +15,7 @@ const iam_1 = require("./iam");
 exports.PERMISSION_FEATURES = [
     { feature: 'workbench.overview', group: '工作台', label: '经营概览', route: '/erp/workbench/overview' },
     { feature: 'workbench.todo', group: '工作台', label: '待办中心', route: '/erp/workbench/todo' },
+    { feature: 'workbench.approvals', group: '工作台', label: '待我审批', route: '/erp/workbench/todo' },
     { feature: 'product.list', group: '商品中心', label: '商品管理', route: '/erp/product/list' },
     { feature: 'product.categories', group: '商品中心', label: '商品分类', route: '/erp/product/categories' },
     { feature: 'product.prices', group: '商品中心', label: '价格档案', route: '/erp/product/prices' },
@@ -41,7 +42,7 @@ exports.PERMISSION_FEATURES = [
     { feature: 'system.permissions', group: '系统', label: '权限矩阵', route: '/erp/system/setting' },
     { feature: 'system.audit', group: '系统', label: '操作日志', route: '/erp/system/audit' },
 ];
-/** 54 个权限点：27 个 feature × 看/改两档，由 PERMISSION_FEATURES 派生 */
+/** 56 个权限点：28 个 feature × 看/改两档，由 PERMISSION_FEATURES 派生 */
 exports.PERMISSION_KEYS = exports.PERMISSION_FEATURES.flatMap((f) => [`${f.feature}:view`, `${f.feature}:edit`]);
 exports.PermissionKeySchema = zod_1.z.enum(exports.PERMISSION_KEYS);
 /** 角色权限行：按行存授权；某角色一行都没有时走代码默认（见 api permission.service.ts） */

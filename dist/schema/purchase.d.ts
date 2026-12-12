@@ -415,18 +415,24 @@ export type RejectPurchaseOrderRequest = z.infer<typeof RejectPurchaseOrderReque
 export declare const UpdatePurchaseOrderRequestSchema: z.ZodEffects<z.ZodObject<{
     status: z.ZodOptional<z.ZodEnum<["submitted", "approved", "rejected", "cancelled"]>>;
     reason: z.ZodOptional<z.ZodString>;
+    /** 审批意见：status='approved' 且命中多级审批时记入审批记录（可选） */
+    comment: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     status?: "cancelled" | "submitted" | "approved" | "rejected" | undefined;
     reason?: string | undefined;
+    comment?: string | undefined;
 }, {
     status?: "cancelled" | "submitted" | "approved" | "rejected" | undefined;
     reason?: string | undefined;
+    comment?: string | undefined;
 }>, {
     status?: "cancelled" | "submitted" | "approved" | "rejected" | undefined;
     reason?: string | undefined;
+    comment?: string | undefined;
 }, {
     status?: "cancelled" | "submitted" | "approved" | "rejected" | undefined;
     reason?: string | undefined;
+    comment?: string | undefined;
 }>;
 export type UpdatePurchaseOrderRequest = z.infer<typeof UpdatePurchaseOrderRequestSchema>;
 /**
