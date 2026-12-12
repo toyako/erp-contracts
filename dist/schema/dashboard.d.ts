@@ -4,15 +4,16 @@ import { z } from 'zod';
  * 不再从列表接口拉全量 pageSize: 200 后在前端聚合，统一走服务端汇总。
  * 金额一律以“分”为单位的非负整数。
  */
-export declare const ReportRangeSchema: z.ZodEnum<["7d", "30d", "month"]>;
+/** 报表区间：7d/30d/month 为等长分桶；12m = 近 12 个月、按月分桶 */
+export declare const ReportRangeSchema: z.ZodEnum<["7d", "30d", "month", "12m"]>;
 export type ReportRange = z.infer<typeof ReportRangeSchema>;
 /** GET /dashboard/report 的 query：range 缺省为 7d */
 export declare const ReportQuerySchema: z.ZodObject<{
-    range: z.ZodDefault<z.ZodEnum<["7d", "30d", "month"]>>;
+    range: z.ZodDefault<z.ZodEnum<["7d", "30d", "month", "12m"]>>;
 }, "strip", z.ZodTypeAny, {
-    range: "7d" | "30d" | "month";
+    range: "7d" | "30d" | "month" | "12m";
 }, {
-    range?: "7d" | "30d" | "month" | undefined;
+    range?: "7d" | "30d" | "month" | "12m" | undefined;
 }>;
 export type ReportQuery = z.infer<typeof ReportQuerySchema>;
 export declare const OverviewSummarySchema: z.ZodObject<{
@@ -105,8 +106,8 @@ export declare const OverviewSummarySchema: z.ZodObject<{
         id: string;
     }>>;
 }, "strip", z.ZodTypeAny, {
-    salesAmount: number;
     orderCount: number;
+    salesAmount: number;
     fulfilledCount: number;
     availableStock: number;
     reservedStock: number;
@@ -141,8 +142,8 @@ export declare const OverviewSummarySchema: z.ZodObject<{
         id: string;
     } | null;
 }, {
-    salesAmount: number;
     orderCount: number;
+    salesAmount: number;
     fulfilledCount: number;
     availableStock: number;
     reservedStock: number;
@@ -179,8 +180,8 @@ export declare const OverviewSummarySchema: z.ZodObject<{
 }>;
 export type OverviewSummary = z.infer<typeof OverviewSummarySchema>;
 export declare const ReportSummarySchema: z.ZodObject<{
-    range: z.ZodEnum<["7d", "30d", "month"]>;
-    /** 6 个等长桶，label 为桶首日 M-D，amount 单位：分 */
+    range: z.ZodEnum<["7d", "30d", "month", "12m"]>;
+    /** 7d/30d/month 为 6 个等长桶、label 为桶首日 M-D；12m 为近 12 个月按月桶；amount 单位：分 */
     buckets: z.ZodArray<z.ZodObject<{
         label: z.ZodString;
         amount: z.ZodNumber;
@@ -311,8 +312,64 @@ export declare const ReportSummarySchema: z.ZodObject<{
             marginRate: number | null;
         }[];
     }>;
+    /**
+     * 客户销售排行：与 SKU ranking 同口径（区间内非 cancelled 订单），
+     * 按 amount（分）降序、最多 10 条；orderCount 为订单数、qty 为订单行数量合计；
+     * change 为 amount 相对上一等长区间的变化百分比，上一区间 amount 为 0 时为 null。
+     */
+    customerRanking: z.ZodArray<z.ZodObject<{
+        customerId: z.ZodString;
+        name: z.ZodString;
+        orderCount: z.ZodNumber;
+        qty: z.ZodNumber;
+        amount: z.ZodNumber;
+        change: z.ZodNullable<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        amount: number;
+        name: string;
+        customerId: string;
+        orderCount: number;
+        qty: number;
+        change: number | null;
+    }, {
+        amount: number;
+        name: string;
+        customerId: string;
+        orderCount: number;
+        qty: number;
+        change: number | null;
+    }>, "many">;
+    /**
+     * 效期库存概览：当前快照，不随报表区间变化。
+     * 临期 = 到期日在 [今天, 今天+30天]、过期 = 到期日 < 今天（均按 Asia/Shanghai 自然日）；
+     * expiringQty/expiredQty 为对应批次 totalQty 合计；
+     * noExpiryLots 为 expiryDate 为 null（无期限）的批次数。
+     */
+    expiryOverview: z.ZodObject<{
+        expiringLots: z.ZodNumber;
+        expiringQty: z.ZodNumber;
+        expiredLots: z.ZodNumber;
+        expiredQty: z.ZodNumber;
+        noExpiryLots: z.ZodNumber;
+    }, "strip", z.ZodTypeAny, {
+        expiringLots: number;
+        expiringQty: number;
+        expiredLots: number;
+        expiredQty: number;
+        noExpiryLots: number;
+    }, {
+        expiringLots: number;
+        expiringQty: number;
+        expiredLots: number;
+        expiredQty: number;
+        noExpiryLots: number;
+    }>;
 }, "strip", z.ZodTypeAny, {
-    range: "7d" | "30d" | "month";
+    buckets: {
+        amount: number;
+        label: string;
+    }[];
+    range: "7d" | "30d" | "month" | "12m";
     ranking: {
         code: string;
         amount: number;
@@ -320,10 +377,6 @@ export declare const ReportSummarySchema: z.ZodObject<{
         skuId: string;
         qty: number;
         change: number | null;
-    }[];
-    buckets: {
-        amount: number;
-        label: string;
     }[];
     turnover: {
         name: string;
@@ -351,8 +404,27 @@ export declare const ReportSummarySchema: z.ZodObject<{
             marginRate: number | null;
         }[];
     };
+    customerRanking: {
+        amount: number;
+        name: string;
+        customerId: string;
+        orderCount: number;
+        qty: number;
+        change: number | null;
+    }[];
+    expiryOverview: {
+        expiringLots: number;
+        expiringQty: number;
+        expiredLots: number;
+        expiredQty: number;
+        noExpiryLots: number;
+    };
 }, {
-    range: "7d" | "30d" | "month";
+    buckets: {
+        amount: number;
+        label: string;
+    }[];
+    range: "7d" | "30d" | "month" | "12m";
     ranking: {
         code: string;
         amount: number;
@@ -360,10 +432,6 @@ export declare const ReportSummarySchema: z.ZodObject<{
         skuId: string;
         qty: number;
         change: number | null;
-    }[];
-    buckets: {
-        amount: number;
-        label: string;
     }[];
     turnover: {
         name: string;
@@ -390,17 +458,33 @@ export declare const ReportSummarySchema: z.ZodObject<{
             gross: number | null;
             marginRate: number | null;
         }[];
+    };
+    customerRanking: {
+        amount: number;
+        name: string;
+        customerId: string;
+        orderCount: number;
+        qty: number;
+        change: number | null;
+    }[];
+    expiryOverview: {
+        expiringLots: number;
+        expiringQty: number;
+        expiredLots: number;
+        expiredQty: number;
+        noExpiryLots: number;
     };
 }>;
 export type ReportSummary = z.infer<typeof ReportSummarySchema>;
-export declare const TodoTypeSchema: z.ZodEnum<["order", "warning", "notice", "rma", "transfer", "stocktake", "purchase", "shipment", "invoice", "followup", "exchange"]>;
+/** expiry = 效期预警待办（临期/过期批次） */
+export declare const TodoTypeSchema: z.ZodEnum<["order", "warning", "notice", "rma", "transfer", "stocktake", "purchase", "shipment", "invoice", "followup", "exchange", "expiry"]>;
 /**
  * 采购报表：按采购单创建时间分桶（与 getReport 同口径）；receivedRate 为已入库金额占比，
  * 无采购单时为 null。supplierRanking 按采购金额降序；statusCounts 覆盖全部七种状态（含 0）。
  */
 export declare const PurchaseReportSchema: z.ZodObject<{
-    range: z.ZodEnum<["7d", "30d", "month"]>;
-    /** 6 个等长桶，label 为桶首日 M-D，amount 单位：分（采购单总额） */
+    range: z.ZodEnum<["7d", "30d", "month", "12m"]>;
+    /** 7d/30d/month 为 6 个等长桶、label 为桶首日 M-D；12m 为近 12 个月按月桶；amount 单位：分（采购单总额） */
     buckets: z.ZodArray<z.ZodObject<{
         label: z.ZodString;
         amount: z.ZodNumber;
@@ -443,11 +527,11 @@ export declare const PurchaseReportSchema: z.ZodObject<{
     /** 已入库（received）金额 / 全部采购单总额，无采购单时为 null */
     receivedRate: z.ZodNullable<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
-    range: "7d" | "30d" | "month";
     buckets: {
         amount: number;
         label: string;
     }[];
+    range: "7d" | "30d" | "month" | "12m";
     supplierRanking: {
         amount: number;
         name: string;
@@ -461,11 +545,11 @@ export declare const PurchaseReportSchema: z.ZodObject<{
     }[];
     receivedRate: number | null;
 }, {
-    range: "7d" | "30d" | "month";
     buckets: {
         amount: number;
         label: string;
     }[];
+    range: "7d" | "30d" | "month" | "12m";
     supplierRanking: {
         amount: number;
         name: string;
@@ -483,7 +567,7 @@ export type PurchaseReport = z.infer<typeof PurchaseReportSchema>;
 export type TodoType = z.infer<typeof TodoTypeSchema>;
 export declare const TodoItemSchema: z.ZodObject<{
     id: z.ZodString;
-    type: z.ZodEnum<["order", "warning", "notice", "rma", "transfer", "stocktake", "purchase", "shipment", "invoice", "followup", "exchange"]>;
+    type: z.ZodEnum<["order", "warning", "notice", "rma", "transfer", "stocktake", "purchase", "shipment", "invoice", "followup", "exchange", "expiry"]>;
     typeLabel: z.ZodString;
     cls: z.ZodString;
     title: z.ZodString;
@@ -495,7 +579,7 @@ export declare const TodoItemSchema: z.ZodObject<{
     action: z.ZodString;
     to: z.ZodString;
 }, "strip", z.ZodTypeAny, {
-    type: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange";
+    type: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange" | "expiry";
     id: string;
     done: boolean;
     title: string;
@@ -507,7 +591,7 @@ export declare const TodoItemSchema: z.ZodObject<{
     action: string;
     to: string;
 }, {
-    type: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange";
+    type: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange" | "expiry";
     id: string;
     done: boolean;
     title: string;
@@ -525,18 +609,18 @@ export declare const TodoListQuerySchema: z.ZodObject<{
     pageSize: z.ZodDefault<z.ZodNumber>;
     search: z.ZodOptional<z.ZodString>;
 } & {
-    type: z.ZodOptional<z.ZodEnum<["order", "warning", "notice", "rma", "transfer", "stocktake", "purchase", "shipment", "invoice", "followup", "exchange"]>>;
+    type: z.ZodOptional<z.ZodEnum<["order", "warning", "notice", "rma", "transfer", "stocktake", "purchase", "shipment", "invoice", "followup", "exchange", "expiry"]>>;
     status: z.ZodOptional<z.ZodEnum<["pending", "done"]>>;
     keyword: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     page: number;
     pageSize: number;
-    type?: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange" | undefined;
+    type?: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange" | "expiry" | undefined;
     status?: "done" | "pending" | undefined;
     search?: string | undefined;
     keyword?: string | undefined;
 }, {
-    type?: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange" | undefined;
+    type?: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange" | "expiry" | undefined;
     status?: "done" | "pending" | undefined;
     page?: number | undefined;
     pageSize?: number | undefined;
@@ -547,7 +631,7 @@ export type TodoListQuery = z.infer<typeof TodoListQuerySchema>;
 export declare const TodoListPageSchema: z.ZodObject<{
     items: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
-        type: z.ZodEnum<["order", "warning", "notice", "rma", "transfer", "stocktake", "purchase", "shipment", "invoice", "followup", "exchange"]>;
+        type: z.ZodEnum<["order", "warning", "notice", "rma", "transfer", "stocktake", "purchase", "shipment", "invoice", "followup", "exchange", "expiry"]>;
         typeLabel: z.ZodString;
         cls: z.ZodString;
         title: z.ZodString;
@@ -559,7 +643,7 @@ export declare const TodoListPageSchema: z.ZodObject<{
         action: z.ZodString;
         to: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        type: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange";
+        type: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange" | "expiry";
         id: string;
         done: boolean;
         title: string;
@@ -571,7 +655,7 @@ export declare const TodoListPageSchema: z.ZodObject<{
         action: string;
         to: string;
     }, {
-        type: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange";
+        type: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange" | "expiry";
         id: string;
         done: boolean;
         title: string;
@@ -590,7 +674,7 @@ export declare const TodoListPageSchema: z.ZodObject<{
     page: number;
     pageSize: number;
     items: {
-        type: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange";
+        type: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange" | "expiry";
         id: string;
         done: boolean;
         title: string;
@@ -607,7 +691,7 @@ export declare const TodoListPageSchema: z.ZodObject<{
     page: number;
     pageSize: number;
     items: {
-        type: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange";
+        type: "order" | "warning" | "notice" | "rma" | "transfer" | "stocktake" | "purchase" | "shipment" | "invoice" | "followup" | "exchange" | "expiry";
         id: string;
         done: boolean;
         title: string;
@@ -657,9 +741,9 @@ export declare const ReceivableRowSchema: z.ZodObject<{
     id: string;
     createdAt: string;
     orderNo: string;
-    refunded: number;
     settled: number;
     unsettled: number;
+    refunded: number;
 }, {
     status: "draft" | "confirmed" | "paid" | "fulfilled" | "cancelled";
     amount: number;
@@ -667,9 +751,9 @@ export declare const ReceivableRowSchema: z.ZodObject<{
     id: string;
     createdAt: string;
     orderNo: string;
-    refunded: number;
     settled: number;
     unsettled: number;
+    refunded: number;
 }>;
 export type ReceivableRow = z.infer<typeof ReceivableRowSchema>;
 export declare const ReceivablePageSchema: z.ZodObject<{
@@ -691,9 +775,9 @@ export declare const ReceivablePageSchema: z.ZodObject<{
         id: string;
         createdAt: string;
         orderNo: string;
-        refunded: number;
         settled: number;
         unsettled: number;
+        refunded: number;
     }, {
         status: "draft" | "confirmed" | "paid" | "fulfilled" | "cancelled";
         amount: number;
@@ -701,9 +785,9 @@ export declare const ReceivablePageSchema: z.ZodObject<{
         id: string;
         createdAt: string;
         orderNo: string;
-        refunded: number;
         settled: number;
         unsettled: number;
+        refunded: number;
     }>, "many">;
     total: z.ZodNumber;
     page: z.ZodNumber;
@@ -718,9 +802,9 @@ export declare const ReceivablePageSchema: z.ZodObject<{
         id: string;
         createdAt: string;
         orderNo: string;
-        refunded: number;
         settled: number;
         unsettled: number;
+        refunded: number;
     }[];
     total: number;
 }, {
@@ -733,9 +817,9 @@ export declare const ReceivablePageSchema: z.ZodObject<{
         id: string;
         createdAt: string;
         orderNo: string;
-        refunded: number;
         settled: number;
         unsettled: number;
+        refunded: number;
     }[];
     total: number;
 }>;

@@ -130,6 +130,7 @@ export type UpdatePurchaseOrderRequest = z.infer<typeof UpdatePurchaseOrderReque
  * 入库请求（POST /purchase/receipts 的 body）：purchaseOrderId 必填，指明入库针对哪张采购单；
  * lines 缺省 = 整单收完（老行为，兼容冒烟与旧调用）；
  * 传 lines = 按行收指定数量（每行须 >0 且 ≤ 剩余量）。
+ * 行上 expiryDate 可选：入库批次的到期日 YYYY-MM-DD，不填或传 null = 无期限。
  */
 export const ReceivePurchaseOrderRequestSchema = z.object({
   purchaseOrderId: IdSchema,
@@ -138,6 +139,7 @@ export const ReceivePurchaseOrderRequestSchema = z.object({
       z.object({
         skuId: IdSchema,
         quantity: z.number().int().positive(),
+        expiryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
       }),
     )
     .min(1)

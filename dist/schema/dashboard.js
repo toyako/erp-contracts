@@ -10,7 +10,8 @@ const sales_1 = require("./sales");
  * 不再从列表接口拉全量 pageSize: 200 后在前端聚合，统一走服务端汇总。
  * 金额一律以“分”为单位的非负整数。
  */
-exports.ReportRangeSchema = zod_1.z.enum(['7d', '30d', 'month']);
+/** 报表区间：7d/30d/month 为等长分桶；12m = 近 12 个月、按月分桶 */
+exports.ReportRangeSchema = zod_1.z.enum(['7d', '30d', 'month', '12m']);
 /** GET /dashboard/report 的 query：range 缺省为 7d */
 exports.ReportQuerySchema = zod_1.z.object({
     range: exports.ReportRangeSchema.default('7d'),
@@ -58,7 +59,7 @@ exports.OverviewSummarySchema = zod_1.z.object({
 });
 exports.ReportSummarySchema = zod_1.z.object({
     range: exports.ReportRangeSchema,
-    /** 6 个等长桶，label 为桶首日 M-D，amount 单位：分 */
+    /** 7d/30d/month 为 6 个等长桶、label 为桶首日 M-D；12m 为近 12 个月按月桶；amount 单位：分 */
     buckets: zod_1.z.array(zod_1.z.object({
         label: zod_1.z.string(),
         amount: zod_1.z.number().int().nonnegative(),
@@ -105,15 +106,42 @@ exports.ReportSummarySchema = zod_1.z.object({
             marginRate: zod_1.z.number().nullable(),
         })),
     }),
+    /**
+     * 客户销售排行：与 SKU ranking 同口径（区间内非 cancelled 订单），
+     * 按 amount（分）降序、最多 10 条；orderCount 为订单数、qty 为订单行数量合计；
+     * change 为 amount 相对上一等长区间的变化百分比，上一区间 amount 为 0 时为 null。
+     */
+    customerRanking: zod_1.z.array(zod_1.z.object({
+        customerId: zod_1.z.string().uuid(),
+        name: zod_1.z.string(),
+        orderCount: zod_1.z.number().int().nonnegative(),
+        qty: zod_1.z.number().int().nonnegative(),
+        amount: zod_1.z.number().int().nonnegative(),
+        change: zod_1.z.number().nullable(),
+    })),
+    /**
+     * 效期库存概览：当前快照，不随报表区间变化。
+     * 临期 = 到期日在 [今天, 今天+30天]、过期 = 到期日 < 今天（均按 Asia/Shanghai 自然日）；
+     * expiringQty/expiredQty 为对应批次 totalQty 合计；
+     * noExpiryLots 为 expiryDate 为 null（无期限）的批次数。
+     */
+    expiryOverview: zod_1.z.object({
+        expiringLots: zod_1.z.number().int().nonnegative(),
+        expiringQty: zod_1.z.number().int().nonnegative(),
+        expiredLots: zod_1.z.number().int().nonnegative(),
+        expiredQty: zod_1.z.number().int().nonnegative(),
+        noExpiryLots: zod_1.z.number().int().nonnegative(),
+    }),
 });
-exports.TodoTypeSchema = zod_1.z.enum(['order', 'warning', 'notice', 'rma', 'transfer', 'stocktake', 'purchase', 'shipment', 'invoice', 'followup', 'exchange']);
+/** expiry = 效期预警待办（临期/过期批次） */
+exports.TodoTypeSchema = zod_1.z.enum(['order', 'warning', 'notice', 'rma', 'transfer', 'stocktake', 'purchase', 'shipment', 'invoice', 'followup', 'exchange', 'expiry']);
 /**
  * 采购报表：按采购单创建时间分桶（与 getReport 同口径）；receivedRate 为已入库金额占比，
  * 无采购单时为 null。supplierRanking 按采购金额降序；statusCounts 覆盖全部七种状态（含 0）。
  */
 exports.PurchaseReportSchema = zod_1.z.object({
     range: exports.ReportRangeSchema,
-    /** 6 个等长桶，label 为桶首日 M-D，amount 单位：分（采购单总额） */
+    /** 7d/30d/month 为 6 个等长桶、label 为桶首日 M-D；12m 为近 12 个月按月桶；amount 单位：分（采购单总额） */
     buckets: zod_1.z.array(zod_1.z.object({
         label: zod_1.z.string(),
         amount: zod_1.z.number().int().nonnegative(),
