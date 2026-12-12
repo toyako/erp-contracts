@@ -13,6 +13,8 @@ export declare const InventoryLotSchema: z.ZodObject<{
     /** 已下单未履约、不可再售的数量 */
     reservedQty: z.ZodNumber;
     totalQty: z.ZodNumber;
+    /** 到期日 YYYY-MM-DD；null = 无期限（存量批次与未填效期的入库批次行为不变，不参与临期/过期统计） */
+    expiryDate: z.ZodNullable<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     id: string;
     tenantId: string;
@@ -22,6 +24,7 @@ export declare const InventoryLotSchema: z.ZodObject<{
     availableQty: number;
     reservedQty: number;
     totalQty: number;
+    expiryDate: string | null;
 }, {
     id: string;
     tenantId: string;
@@ -31,8 +34,21 @@ export declare const InventoryLotSchema: z.ZodObject<{
     availableQty: number;
     reservedQty: number;
     totalQty: number;
+    expiryDate: string | null;
 }>;
 export type InventoryLot = z.infer<typeof InventoryLotSchema>;
+/**
+ * 批次更新请求（PATCH /inventory/lots/:id 的 body）：补录/修正到期日。
+ * expiryDate 必填：传日期串 = 设为该到期日，传 null = 清除为无期限。
+ */
+export declare const UpdateLotRequestSchema: z.ZodObject<{
+    expiryDate: z.ZodNullable<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    expiryDate: string | null;
+}, {
+    expiryDate: string | null;
+}>;
+export type UpdateLotRequest = z.infer<typeof UpdateLotRequestSchema>;
 /** 占用只改状态不改总量，禁止用删除记录表示售出 */
 export declare const ReserveStockRequestSchema: z.ZodObject<{
     skuId: z.ZodString;
@@ -58,16 +74,16 @@ export declare const StockMovementSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     type: "inbound" | "reserve" | "release" | "outbound" | "write_off";
     id: string;
+    createdAt: string;
     quantity: number;
     lotId: string;
-    createdAt: string;
     referenceId?: string | undefined;
 }, {
     type: "inbound" | "reserve" | "release" | "outbound" | "write_off";
     id: string;
+    createdAt: string;
     quantity: number;
     lotId: string;
-    createdAt: string;
     referenceId?: string | undefined;
 }>;
 export type StockMovement = z.infer<typeof StockMovementSchema>;
@@ -84,6 +100,8 @@ export declare const InventoryLotPageSchema: z.ZodObject<{
         /** 已下单未履约、不可再售的数量 */
         reservedQty: z.ZodNumber;
         totalQty: z.ZodNumber;
+        /** 到期日 YYYY-MM-DD；null = 无期限（存量批次与未填效期的入库批次行为不变，不参与临期/过期统计） */
+        expiryDate: z.ZodNullable<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         id: string;
         tenantId: string;
@@ -93,6 +111,7 @@ export declare const InventoryLotPageSchema: z.ZodObject<{
         availableQty: number;
         reservedQty: number;
         totalQty: number;
+        expiryDate: string | null;
     }, {
         id: string;
         tenantId: string;
@@ -102,6 +121,7 @@ export declare const InventoryLotPageSchema: z.ZodObject<{
         availableQty: number;
         reservedQty: number;
         totalQty: number;
+        expiryDate: string | null;
     }>, "many">;
     total: z.ZodNumber;
     page: z.ZodNumber;
@@ -118,6 +138,7 @@ export declare const InventoryLotPageSchema: z.ZodObject<{
         availableQty: number;
         reservedQty: number;
         totalQty: number;
+        expiryDate: string | null;
     }[];
     total: number;
 }, {
@@ -132,7 +153,170 @@ export declare const InventoryLotPageSchema: z.ZodObject<{
         availableQty: number;
         reservedQty: number;
         totalQty: number;
+        expiryDate: string | null;
     }[];
     total: number;
 }>;
 export type InventoryLotPage = z.infer<typeof InventoryLotPageSchema>;
+/**
+ * 占用明细：建单时逐批占用一条记录（同一订单行可跨多批/多仓多条），
+ * 取消释放回原批、履约扣减原批、盘点超占按后建先释释放——
+ * 批次 reservedQty 只是这些 active 记录 remainingQty 的汇总（存量聚合占用除外）。
+ */
+export declare const StockReservationStatusSchema: z.ZodEnum<["active", "released", "consumed"]>;
+export type StockReservationStatus = z.infer<typeof StockReservationStatusSchema>;
+export declare const StockReservationSchema: z.ZodObject<{
+    id: z.ZodString;
+    tenantId: z.ZodString;
+    orderId: z.ZodString;
+    orderNo: z.ZodString;
+    orderLineId: z.ZodString;
+    skuId: z.ZodString;
+    lotId: z.ZodString;
+    /** 占用时的批次号/仓库快照：批次字段后续变化不回写历史占用 */
+    batchCode: z.ZodString;
+    location: z.ZodString;
+    /** 原始占用量 */
+    quantity: z.ZodNumber;
+    /** 仍占用量：盘点部分释放后小于 quantity；释放/扣减结清后为 0 */
+    remainingQty: z.ZodNumber;
+    status: z.ZodEnum<["active", "released", "consumed"]>;
+    createdAt: z.ZodString;
+    updatedAt: z.ZodString;
+    /** 结清时间（released / consumed 时记），active 时为 null */
+    closedAt: z.ZodNullable<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    status: "active" | "released" | "consumed";
+    id: string;
+    tenantId: string;
+    createdAt: string;
+    updatedAt: string;
+    skuId: string;
+    quantity: number;
+    batchCode: string;
+    location: string;
+    orderId: string;
+    lotId: string;
+    orderNo: string;
+    orderLineId: string;
+    remainingQty: number;
+    closedAt: string | null;
+}, {
+    status: "active" | "released" | "consumed";
+    id: string;
+    tenantId: string;
+    createdAt: string;
+    updatedAt: string;
+    skuId: string;
+    quantity: number;
+    batchCode: string;
+    location: string;
+    orderId: string;
+    lotId: string;
+    orderNo: string;
+    orderLineId: string;
+    remainingQty: number;
+    closedAt: string | null;
+}>;
+export type StockReservation = z.infer<typeof StockReservationSchema>;
+export declare const StockReservationPageSchema: z.ZodObject<{
+    items: z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        tenantId: z.ZodString;
+        orderId: z.ZodString;
+        orderNo: z.ZodString;
+        orderLineId: z.ZodString;
+        skuId: z.ZodString;
+        lotId: z.ZodString;
+        /** 占用时的批次号/仓库快照：批次字段后续变化不回写历史占用 */
+        batchCode: z.ZodString;
+        location: z.ZodString;
+        /** 原始占用量 */
+        quantity: z.ZodNumber;
+        /** 仍占用量：盘点部分释放后小于 quantity；释放/扣减结清后为 0 */
+        remainingQty: z.ZodNumber;
+        status: z.ZodEnum<["active", "released", "consumed"]>;
+        createdAt: z.ZodString;
+        updatedAt: z.ZodString;
+        /** 结清时间（released / consumed 时记），active 时为 null */
+        closedAt: z.ZodNullable<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        status: "active" | "released" | "consumed";
+        id: string;
+        tenantId: string;
+        createdAt: string;
+        updatedAt: string;
+        skuId: string;
+        quantity: number;
+        batchCode: string;
+        location: string;
+        orderId: string;
+        lotId: string;
+        orderNo: string;
+        orderLineId: string;
+        remainingQty: number;
+        closedAt: string | null;
+    }, {
+        status: "active" | "released" | "consumed";
+        id: string;
+        tenantId: string;
+        createdAt: string;
+        updatedAt: string;
+        skuId: string;
+        quantity: number;
+        batchCode: string;
+        location: string;
+        orderId: string;
+        lotId: string;
+        orderNo: string;
+        orderLineId: string;
+        remainingQty: number;
+        closedAt: string | null;
+    }>, "many">;
+    total: z.ZodNumber;
+    page: z.ZodNumber;
+    pageSize: z.ZodNumber;
+}, "strip", z.ZodTypeAny, {
+    page: number;
+    pageSize: number;
+    items: {
+        status: "active" | "released" | "consumed";
+        id: string;
+        tenantId: string;
+        createdAt: string;
+        updatedAt: string;
+        skuId: string;
+        quantity: number;
+        batchCode: string;
+        location: string;
+        orderId: string;
+        lotId: string;
+        orderNo: string;
+        orderLineId: string;
+        remainingQty: number;
+        closedAt: string | null;
+    }[];
+    total: number;
+}, {
+    page: number;
+    pageSize: number;
+    items: {
+        status: "active" | "released" | "consumed";
+        id: string;
+        tenantId: string;
+        createdAt: string;
+        updatedAt: string;
+        skuId: string;
+        quantity: number;
+        batchCode: string;
+        location: string;
+        orderId: string;
+        lotId: string;
+        orderNo: string;
+        orderLineId: string;
+        remainingQty: number;
+        closedAt: string | null;
+    }[];
+    total: number;
+}>;
+export type StockReservationPage = z.infer<typeof StockReservationPageSchema>;
