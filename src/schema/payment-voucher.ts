@@ -97,9 +97,11 @@ export const UpdatePaymentVoucherRequestSchema = z
   .object({
     status: z.enum(['confirmed', 'voided']).optional(),
     allocation: PaymentAllocationInputSchema.optional(),
+    /** 草稿编辑：改付款金额（分，必须大于 0，与建单同口径）；仅草稿可改由后端校验，见后续逻辑波次 */
+    amount: MoneySchema.refine((m) => m.amount > 0, '付款金额必须大于 0').optional(),
   })
-  .refine((v) => v.status !== undefined || v.allocation !== undefined, {
-    message: '至少要带 status 或 allocation 其中之一',
+  .refine((v) => v.status !== undefined || v.allocation !== undefined || v.amount !== undefined, {
+    message: '至少要带 status、allocation 或 amount 其中之一',
   });
 export type UpdatePaymentVoucherRequest = z.infer<typeof UpdatePaymentVoucherRequestSchema>;
 

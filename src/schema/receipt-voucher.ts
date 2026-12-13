@@ -69,6 +69,11 @@ export const ReceiptVoucherSchema = z.object({
   allocatedAmount: MoneySchema.optional(),
   /** 未核销金额 = amount − allocatedAmount：服务端派生填充，未核销时不填 */
   unallocatedAmount: MoneySchema.optional(),
+  /**
+   * 本次确认自动生成的会计凭证号：仅确认（PATCH status=confirmed）的响应填充，
+   * 供前端提示「凭证 记-xxxx 已自动生成」并跳转；列表 / 详情不填，不落库。
+   */
+  generatedVoucherNo: z.string().optional(),
 });
 export type ReceiptVoucher = z.infer<typeof ReceiptVoucherSchema>;
 

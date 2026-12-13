@@ -69,6 +69,7 @@ package.json        # main/types 指向 dist/，exports 支持子路径 @erp/con
 pnpm install
 pnpm build       # tsc 构建到 dist/
 pnpm typecheck   # tsc --noEmit
+pnpm test        # schema 冒烟测试（每域合法/非法各一条）
 ```
 
-唯一运行时依赖是 `zod`。本仓无 CI，靠消费方（erp-api / erp-admin）的 CI 做集成验证。
+唯一运行时依赖是 `zod`。本仓 CI 跑 typecheck + 冒烟测试 + 构建，并校验 `dist/` 与源码一致（改 src 忘重建 dist 会红）；消费方（erp-api / erp-admin）的 CI 再做集成验证。

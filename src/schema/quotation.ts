@@ -34,6 +34,8 @@ export const QuotationSchema = z.object({
   /** 关联客户：可选可空，建报价时传了就存，不传为 null（与销售订单同口径） */
   customerId: IdSchema.nullable().optional(),
   status: QuotationStatusSchema,
+  /** 报价有效期（ISO 时间）：null / 不填 = 不过期（存量报价兼容）；过期判定见后续逻辑波次 */
+  validUntil: z.string().datetime().nullable().optional(),
   lines: z.array(QuotationLineSchema).min(1),
   total: MoneySchema,
   /** 转成的销售订单 id；null = 未转过单，转单幂等靠它判定 */
@@ -47,13 +49,16 @@ export type Quotation = z.infer<typeof QuotationSchema>;
 /** 客户端只传客户与 SKU、数量，绝不接收金额；行价由服务端按阶梯价解析 */
 export const CreateQuotationRequestSchema = z.object({
   customerId: IdSchema.nullable().optional(),
+  /** 报价有效期（ISO 时间）：不传或传 null = 不过期 */
+  validUntil: z.string().datetime().nullable().optional(),
   lines: z
     .array(z.object({ skuId: IdSchema, quantity: z.number().int().positive() }))
     .min(1),
 });
 export type CreateQuotationRequest = z.infer<typeof CreateQuotationRequestSchema>;
 
-/** 草稿报价可改客户与行；行价重算；报价不占库存，改行不碰库存 */
+/** 草稿报价可改客户与行；行价重算；报价不占库存，改行不碰库存。
+ *  validUntil 可在草稿/已发送/已确认改（过期报价延有效期后再转单），后端校验。 */
 export const UpdateQuotationRequestSchema = z
   .object({
     customerId: IdSchema.nullable().optional(),
@@ -61,23 +66,33 @@ export const UpdateQuotationRequestSchema = z
       .array(z.object({ skuId: IdSchema, quantity: z.number().int().positive() }))
       .min(1)
       .optional(),
+    /** 改有效期：ISO datetime；传 null 表示不过期 */
+    validUntil: z.string().datetime().nullable().optional(),
     /** PATCH /sales/quotations/:id 的目标状态：发送 / 确认 / 失效，与改行共用一个 body */
     status: z.enum(['sent', 'confirmed', 'expired']).optional(),
   })
   .superRefine((v, ctx) => {
-    // 改状态与改客户/行互斥：同传拒绝
-    if (v.status !== undefined && (v.lines !== undefined || v.customerId !== undefined)) {
+    // 改状态与改客户/行/有效期互斥：同传拒绝
+    if (
+      v.status !== undefined &&
+      (v.lines !== undefined || v.customerId !== undefined || v.validUntil !== undefined)
+    ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: '改状态时不能同时改客户或行',
+        message: '改状态时不能同时改客户、行或有效期',
         path: ['status'],
       });
     }
     // 空 body 拒绝
-    if (v.status === undefined && v.lines === undefined && v.customerId === undefined) {
+    if (
+      v.status === undefined &&
+      v.lines === undefined &&
+      v.customerId === undefined &&
+      v.validUntil === undefined
+    ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: '至少要带 status、lines 或 customerId 其中之一',
+        message: '至少要带 status、lines、customerId 或 validUntil 其中之一',
         path: [],
       });
     }

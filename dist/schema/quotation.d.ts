@@ -49,6 +49,8 @@ export declare const QuotationSchema: z.ZodObject<{
     /** 关联客户：可选可空，建报价时传了就存，不传为 null（与销售订单同口径） */
     customerId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     status: z.ZodEnum<["draft", "sent", "confirmed", "expired"]>;
+    /** 报价有效期（ISO 时间）：null / 不填 = 不过期（存量报价兼容）；过期判定见后续逻辑波次 */
+    validUntil: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     lines: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
         skuId: z.ZodString;
@@ -116,6 +118,7 @@ export declare const QuotationSchema: z.ZodObject<{
     }[];
     quotationNo: string;
     customerId?: string | null | undefined;
+    validUntil?: string | null | undefined;
     convertedOrderId?: string | null | undefined;
     convertedOrderNo?: string | null | undefined;
 }, {
@@ -138,6 +141,7 @@ export declare const QuotationSchema: z.ZodObject<{
     }[];
     quotationNo: string;
     customerId?: string | null | undefined;
+    validUntil?: string | null | undefined;
     convertedOrderId?: string | null | undefined;
     convertedOrderNo?: string | null | undefined;
 }>;
@@ -145,6 +149,8 @@ export type Quotation = z.infer<typeof QuotationSchema>;
 /** 客户端只传客户与 SKU、数量，绝不接收金额；行价由服务端按阶梯价解析 */
 export declare const CreateQuotationRequestSchema: z.ZodObject<{
     customerId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    /** 报价有效期（ISO 时间）：不传或传 null = 不过期 */
+    validUntil: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     lines: z.ZodArray<z.ZodObject<{
         skuId: z.ZodString;
         quantity: z.ZodNumber;
@@ -161,15 +167,18 @@ export declare const CreateQuotationRequestSchema: z.ZodObject<{
         quantity: number;
     }[];
     customerId?: string | null | undefined;
+    validUntil?: string | null | undefined;
 }, {
     lines: {
         skuId: string;
         quantity: number;
     }[];
     customerId?: string | null | undefined;
+    validUntil?: string | null | undefined;
 }>;
 export type CreateQuotationRequest = z.infer<typeof CreateQuotationRequestSchema>;
-/** 草稿报价可改客户与行；行价重算；报价不占库存，改行不碰库存 */
+/** 草稿报价可改客户与行；行价重算；报价不占库存，改行不碰库存。
+ *  validUntil 可在草稿/已发送/已确认改（过期报价延有效期后再转单），后端校验。 */
 export declare const UpdateQuotationRequestSchema: z.ZodEffects<z.ZodObject<{
     customerId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     lines: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -182,6 +191,8 @@ export declare const UpdateQuotationRequestSchema: z.ZodEffects<z.ZodObject<{
         skuId: string;
         quantity: number;
     }>, "many">>;
+    /** 改有效期：ISO datetime；传 null 表示不过期 */
+    validUntil: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     /** PATCH /sales/quotations/:id 的目标状态：发送 / 确认 / 失效，与改行共用一个 body */
     status: z.ZodOptional<z.ZodEnum<["sent", "confirmed", "expired"]>>;
 }, "strip", z.ZodTypeAny, {
@@ -191,6 +202,7 @@ export declare const UpdateQuotationRequestSchema: z.ZodEffects<z.ZodObject<{
         skuId: string;
         quantity: number;
     }[] | undefined;
+    validUntil?: string | null | undefined;
 }, {
     status?: "confirmed" | "sent" | "expired" | undefined;
     customerId?: string | null | undefined;
@@ -198,6 +210,7 @@ export declare const UpdateQuotationRequestSchema: z.ZodEffects<z.ZodObject<{
         skuId: string;
         quantity: number;
     }[] | undefined;
+    validUntil?: string | null | undefined;
 }>, {
     status?: "confirmed" | "sent" | "expired" | undefined;
     customerId?: string | null | undefined;
@@ -205,6 +218,7 @@ export declare const UpdateQuotationRequestSchema: z.ZodEffects<z.ZodObject<{
         skuId: string;
         quantity: number;
     }[] | undefined;
+    validUntil?: string | null | undefined;
 }, {
     status?: "confirmed" | "sent" | "expired" | undefined;
     customerId?: string | null | undefined;
@@ -212,6 +226,7 @@ export declare const UpdateQuotationRequestSchema: z.ZodEffects<z.ZodObject<{
         skuId: string;
         quantity: number;
     }[] | undefined;
+    validUntil?: string | null | undefined;
 }>;
 export type UpdateQuotationRequest = z.infer<typeof UpdateQuotationRequestSchema>;
 export declare const QuotationPageSchema: z.ZodObject<{
@@ -222,6 +237,8 @@ export declare const QuotationPageSchema: z.ZodObject<{
         /** 关联客户：可选可空，建报价时传了就存，不传为 null（与销售订单同口径） */
         customerId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         status: z.ZodEnum<["draft", "sent", "confirmed", "expired"]>;
+        /** 报价有效期（ISO 时间）：null / 不填 = 不过期（存量报价兼容）；过期判定见后续逻辑波次 */
+        validUntil: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         lines: z.ZodArray<z.ZodObject<{
             id: z.ZodString;
             skuId: z.ZodString;
@@ -289,6 +306,7 @@ export declare const QuotationPageSchema: z.ZodObject<{
         }[];
         quotationNo: string;
         customerId?: string | null | undefined;
+        validUntil?: string | null | undefined;
         convertedOrderId?: string | null | undefined;
         convertedOrderNo?: string | null | undefined;
     }, {
@@ -311,6 +329,7 @@ export declare const QuotationPageSchema: z.ZodObject<{
         }[];
         quotationNo: string;
         customerId?: string | null | undefined;
+        validUntil?: string | null | undefined;
         convertedOrderId?: string | null | undefined;
         convertedOrderNo?: string | null | undefined;
     }>, "many">;
@@ -340,6 +359,7 @@ export declare const QuotationPageSchema: z.ZodObject<{
         }[];
         quotationNo: string;
         customerId?: string | null | undefined;
+        validUntil?: string | null | undefined;
         convertedOrderId?: string | null | undefined;
         convertedOrderNo?: string | null | undefined;
     }[];
@@ -367,6 +387,7 @@ export declare const QuotationPageSchema: z.ZodObject<{
         }[];
         quotationNo: string;
         customerId?: string | null | undefined;
+        validUntil?: string | null | undefined;
         convertedOrderId?: string | null | undefined;
         convertedOrderNo?: string | null | undefined;
     }[];

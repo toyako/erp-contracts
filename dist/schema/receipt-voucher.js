@@ -60,6 +60,11 @@ exports.ReceiptVoucherSchema = zod_1.z.object({
     allocatedAmount: common_1.MoneySchema.optional(),
     /** 未核销金额 = amount − allocatedAmount：服务端派生填充，未核销时不填 */
     unallocatedAmount: common_1.MoneySchema.optional(),
+    /**
+     * 本次确认自动生成的会计凭证号：仅确认（PATCH status=confirmed）的响应填充，
+     * 供前端提示「凭证 记-xxxx 已自动生成」并跳转；列表 / 详情不填，不落库。
+     */
+    generatedVoucherNo: zod_1.z.string().optional(),
 });
 /**
  * 建收款单：金额必须大于 0（写法照抄 invoice.ts 的 Money 输入习惯）。

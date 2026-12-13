@@ -47,6 +47,11 @@ export declare const ShipmentSchema: z.ZodObject<{
     createdAt: z.ZodString;
     shippedAt: z.ZodNullable<z.ZodString>;
     deliveredAt: z.ZodNullable<z.ZodString>;
+    /**
+     * 本次发货联动履约自动生成的会计凭证号：仅发货（PATCH status=shipped 且订单
+     * 由 paid 联动履约）的响应填充；订单已履约时凭证早已生成、不填。不落库。
+     */
+    generatedVoucherNo: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     status: "draft" | "cancelled" | "picking" | "packed" | "shipped" | "delivered";
     id: string;
@@ -64,6 +69,7 @@ export declare const ShipmentSchema: z.ZodObject<{
     trackingNo: string | null;
     shippedAt: string | null;
     deliveredAt: string | null;
+    generatedVoucherNo?: string | undefined;
 }, {
     status: "draft" | "cancelled" | "picking" | "packed" | "shipped" | "delivered";
     id: string;
@@ -81,6 +87,7 @@ export declare const ShipmentSchema: z.ZodObject<{
     trackingNo: string | null;
     shippedAt: string | null;
     deliveredAt: string | null;
+    generatedVoucherNo?: string | undefined;
 }>;
 export type Shipment = z.infer<typeof ShipmentSchema>;
 export declare const CreateShipmentRequestSchema: z.ZodObject<{
@@ -91,7 +98,7 @@ export declare const CreateShipmentRequestSchema: z.ZodObject<{
     orderId: string;
 }>;
 export type CreateShipmentRequest = z.infer<typeof CreateShipmentRequestSchema>;
-/** 发货：承运商与物流单号必填 */
+/** 发货字段约束的唯一真源：UpdateShipmentRequestSchema 的 carrier / trackingNo 直接复用本 schema 的 shape，改这里即改 PATCH 校验 */
 export declare const ShipShipmentRequestSchema: z.ZodObject<{
     carrier: z.ZodString;
     trackingNo: z.ZodString;
@@ -161,6 +168,11 @@ export declare const ShipmentPageSchema: z.ZodObject<{
         createdAt: z.ZodString;
         shippedAt: z.ZodNullable<z.ZodString>;
         deliveredAt: z.ZodNullable<z.ZodString>;
+        /**
+         * 本次发货联动履约自动生成的会计凭证号：仅发货（PATCH status=shipped 且订单
+         * 由 paid 联动履约）的响应填充；订单已履约时凭证早已生成、不填。不落库。
+         */
+        generatedVoucherNo: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         status: "draft" | "cancelled" | "picking" | "packed" | "shipped" | "delivered";
         id: string;
@@ -178,6 +190,7 @@ export declare const ShipmentPageSchema: z.ZodObject<{
         trackingNo: string | null;
         shippedAt: string | null;
         deliveredAt: string | null;
+        generatedVoucherNo?: string | undefined;
     }, {
         status: "draft" | "cancelled" | "picking" | "packed" | "shipped" | "delivered";
         id: string;
@@ -195,6 +208,7 @@ export declare const ShipmentPageSchema: z.ZodObject<{
         trackingNo: string | null;
         shippedAt: string | null;
         deliveredAt: string | null;
+        generatedVoucherNo?: string | undefined;
     }>, "many">;
     total: z.ZodNumber;
     page: z.ZodNumber;
@@ -219,6 +233,7 @@ export declare const ShipmentPageSchema: z.ZodObject<{
         trackingNo: string | null;
         shippedAt: string | null;
         deliveredAt: string | null;
+        generatedVoucherNo?: string | undefined;
     }[];
     total: number;
 }, {
@@ -241,6 +256,7 @@ export declare const ShipmentPageSchema: z.ZodObject<{
         trackingNo: string | null;
         shippedAt: string | null;
         deliveredAt: string | null;
+        generatedVoucherNo?: string | undefined;
     }[];
     total: number;
 }>;

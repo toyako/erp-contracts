@@ -396,7 +396,7 @@ export declare const PurchaseOrderPageSchema: z.ZodObject<{
     total: number;
 }>;
 export type PurchaseOrderPage = z.infer<typeof PurchaseOrderPageSchema>;
-/** 驳回请求：原因必填（空原因 400），沿用退货单拒绝原因的做法 */
+/** 驳回原因约束的唯一真源：UpdatePurchaseOrderRequestSchema 的 reason 字段直接复用本 schema 的 shape，改这里即改 PATCH 校验 */
 export declare const RejectPurchaseOrderRequestSchema: z.ZodObject<{
     reason: z.ZodString;
 }, "strip", z.ZodTypeAny, {
@@ -406,31 +406,67 @@ export declare const RejectPurchaseOrderRequestSchema: z.ZodObject<{
 }>;
 export type RejectPurchaseOrderRequest = z.infer<typeof RejectPurchaseOrderRequestSchema>;
 /**
- * PATCH /purchase/orders/:id 的 body：提交 / 审核 / 驳回 / 取消共用一个 body（RESTful）。
- * - status 只接受 submitted / approved / rejected / cancelled——partially_received /
- *   received 只能由入库派生，不可由 PATCH 直达；draft 是初始状态，不可由 PATCH 回到草稿。
+ * PATCH /purchase/orders/:id 的 body：提交 / 审核 / 驳回 / 取消 / 回草稿共用一个 body（RESTful）。
+ * - status 只接受 submitted / approved / rejected / cancelled / draft——partially_received /
+ *   received 只能由入库派生，不可由 PATCH 直达；draft 仅供审批驳回后回草稿改单重提，
+ *   其他状态回草稿由后端状态机拦截（409）。
  * - status='rejected' 时 reason 必填（约束复用 RejectPurchaseOrderRequestSchema，1–256 字）；
  * - 空 body 由本 schema 拒绝；非法流转仍由后端状态机校验（409）。
+ * - 草稿编辑字段 supplierId / lines 与 status 共用一个 body（全部可选，不传行为不变）；
+ *   编辑仅草稿可改（驳回单带编辑字段同事务回草稿），后端校验。
  */
 export declare const UpdatePurchaseOrderRequestSchema: z.ZodEffects<z.ZodObject<{
-    status: z.ZodOptional<z.ZodEnum<["submitted", "approved", "rejected", "cancelled"]>>;
+    status: z.ZodOptional<z.ZodEnum<["submitted", "approved", "rejected", "cancelled", "draft"]>>;
+    /** 草稿编辑：改供应商；仅草稿可改由后端校验，见后续逻辑波次 */
+    supplierId: z.ZodOptional<z.ZodString>;
+    /** 草稿编辑：改行（与建单同形，行价由服务端重算）；仅草稿可改由后端校验 */
+    lines: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        skuId: z.ZodString;
+        quantity: z.ZodNumber;
+    }, "strip", z.ZodTypeAny, {
+        skuId: string;
+        quantity: number;
+    }, {
+        skuId: string;
+        quantity: number;
+    }>, "many">>;
     reason: z.ZodOptional<z.ZodString>;
     /** 审批意见：status='approved' 且命中多级审批时记入审批记录（可选） */
     comment: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    status?: "cancelled" | "submitted" | "approved" | "rejected" | undefined;
+    status?: "draft" | "cancelled" | "submitted" | "approved" | "rejected" | undefined;
+    lines?: {
+        skuId: string;
+        quantity: number;
+    }[] | undefined;
+    supplierId?: string | undefined;
     reason?: string | undefined;
     comment?: string | undefined;
 }, {
-    status?: "cancelled" | "submitted" | "approved" | "rejected" | undefined;
+    status?: "draft" | "cancelled" | "submitted" | "approved" | "rejected" | undefined;
+    lines?: {
+        skuId: string;
+        quantity: number;
+    }[] | undefined;
+    supplierId?: string | undefined;
     reason?: string | undefined;
     comment?: string | undefined;
 }>, {
-    status?: "cancelled" | "submitted" | "approved" | "rejected" | undefined;
+    status?: "draft" | "cancelled" | "submitted" | "approved" | "rejected" | undefined;
+    lines?: {
+        skuId: string;
+        quantity: number;
+    }[] | undefined;
+    supplierId?: string | undefined;
     reason?: string | undefined;
     comment?: string | undefined;
 }, {
-    status?: "cancelled" | "submitted" | "approved" | "rejected" | undefined;
+    status?: "draft" | "cancelled" | "submitted" | "approved" | "rejected" | undefined;
+    lines?: {
+        skuId: string;
+        quantity: number;
+    }[] | undefined;
+    supplierId?: string | undefined;
     reason?: string | undefined;
     comment?: string | undefined;
 }>;

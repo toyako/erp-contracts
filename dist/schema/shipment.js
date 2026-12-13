@@ -35,11 +35,16 @@ exports.ShipmentSchema = zod_1.z.object({
     createdAt: zod_1.z.string(),
     shippedAt: zod_1.z.string().nullable(),
     deliveredAt: zod_1.z.string().nullable(),
+    /**
+     * 本次发货联动履约自动生成的会计凭证号：仅发货（PATCH status=shipped 且订单
+     * 由 paid 联动履约）的响应填充；订单已履约时凭证早已生成、不填。不落库。
+     */
+    generatedVoucherNo: zod_1.z.string().optional(),
 });
 exports.CreateShipmentRequestSchema = zod_1.z.object({
     orderId: common_1.IdSchema,
 });
-/** 发货：承运商与物流单号必填 */
+/** 发货字段约束的唯一真源：UpdateShipmentRequestSchema 的 carrier / trackingNo 直接复用本 schema 的 shape，改这里即改 PATCH 校验 */
 exports.ShipShipmentRequestSchema = zod_1.z.object({
     carrier: zod_1.z.string().min(1, '承运商不能为空').max(64),
     trackingNo: zod_1.z.string().min(1, '物流单号不能为空').max(64),
@@ -55,8 +60,8 @@ exports.ShipShipmentRequestSchema = zod_1.z.object({
 exports.UpdateShipmentRequestSchema = zod_1.z
     .object({
     status: zod_1.z.enum(['picking', 'packed', 'shipped', 'delivered', 'cancelled']).optional(),
-    carrier: zod_1.z.string().min(1, '承运商不能为空').max(64).optional(),
-    trackingNo: zod_1.z.string().min(1, '物流单号不能为空').max(64).optional(),
+    carrier: exports.ShipShipmentRequestSchema.shape.carrier.optional(),
+    trackingNo: exports.ShipShipmentRequestSchema.shape.trackingNo.optional(),
 })
     .superRefine((v, ctx) => {
     if (v.status === undefined) {

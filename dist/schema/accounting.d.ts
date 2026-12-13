@@ -200,7 +200,7 @@ export declare const AccountingVoucherSchema: z.ZodObject<{
     createdAt: z.ZodString;
     updatedAt: z.ZodString;
 }, "strip", z.ZodTypeAny, {
-    status: "draft" | "approved" | "voided" | "posted";
+    status: "draft" | "approved" | "posted" | "voided";
     id: string;
     tenantId: string;
     createdAt: string;
@@ -240,7 +240,7 @@ export declare const AccountingVoucherSchema: z.ZodObject<{
     reversalOfId: string | null;
     reversedById: string | null;
 }, {
-    status: "draft" | "approved" | "voided" | "posted";
+    status: "draft" | "approved" | "posted" | "voided";
     id: string;
     tenantId: string;
     createdAt: string;
@@ -375,7 +375,7 @@ export declare const AccountingVoucherPageSchema: z.ZodObject<{
         createdAt: z.ZodString;
         updatedAt: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        status: "draft" | "approved" | "voided" | "posted";
+        status: "draft" | "approved" | "posted" | "voided";
         id: string;
         tenantId: string;
         createdAt: string;
@@ -415,7 +415,7 @@ export declare const AccountingVoucherPageSchema: z.ZodObject<{
         reversalOfId: string | null;
         reversedById: string | null;
     }, {
-        status: "draft" | "approved" | "voided" | "posted";
+        status: "draft" | "approved" | "posted" | "voided";
         id: string;
         tenantId: string;
         createdAt: string;
@@ -462,7 +462,7 @@ export declare const AccountingVoucherPageSchema: z.ZodObject<{
     page: number;
     pageSize: number;
     items: {
-        status: "draft" | "approved" | "voided" | "posted";
+        status: "draft" | "approved" | "posted" | "voided";
         id: string;
         tenantId: string;
         createdAt: string;
@@ -507,7 +507,7 @@ export declare const AccountingVoucherPageSchema: z.ZodObject<{
     page: number;
     pageSize: number;
     items: {
-        status: "draft" | "approved" | "voided" | "posted";
+        status: "draft" | "approved" | "posted" | "voided";
         id: string;
         tenantId: string;
         createdAt: string;
@@ -673,9 +673,9 @@ export type CreateVoucherRequest = z.infer<typeof CreateVoucherRequestSchema>;
 export declare const UpdateVoucherRequestSchema: z.ZodObject<{
     status: z.ZodEnum<["approved", "posted", "voided"]>;
 }, "strip", z.ZodTypeAny, {
-    status: "approved" | "voided" | "posted";
+    status: "approved" | "posted" | "voided";
 }, {
-    status: "approved" | "voided" | "posted";
+    status: "approved" | "posted" | "voided";
 }>;
 export type UpdateVoucherRequest = z.infer<typeof UpdateVoucherRequestSchema>;
 /** 红冲（POST /finance/vouchers/:id/reversals）：摘要缺省为「红冲 {原凭证号} {原摘要}」 */
@@ -698,11 +698,11 @@ export declare const VoucherListQuerySchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     page: number;
     pageSize: number;
-    status?: "draft" | "approved" | "voided" | "posted" | undefined;
+    status?: "draft" | "approved" | "posted" | "voided" | undefined;
     search?: string | undefined;
     sourceType?: "sales_order" | "payment_voucher" | "receipt_voucher" | "purchase_receipt" | "rma_refund" | "customer_topup" | "manual" | "reversal" | undefined;
 }, {
-    status?: "draft" | "approved" | "voided" | "posted" | undefined;
+    status?: "draft" | "approved" | "posted" | "voided" | undefined;
     page?: number | undefined;
     pageSize?: number | undefined;
     search?: string | undefined;

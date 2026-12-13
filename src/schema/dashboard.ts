@@ -69,6 +69,20 @@ export const OverviewSummarySchema = z.object({
   ),
   /** 按 code 升序第一个 SKU，无 SKU 时为 null */
   firstSku: z.object({ id: z.string().uuid(), code: z.string() }).nullable(),
+  /**
+   * 卖点卡（概览直达对应页，数字与目标页同口径）：
+   * receivableAgingTotal = 应收账龄页各客户 receivableTotal 之和（分），
+   * agingCustomerCount = 账龄页列出的客户数（有应收或超额度）；
+   * expiringLotCount / expiredLotCount 与报表 expiryOverview 同口径
+   * （临期 = 到期日在 [今天, 今天+30天]，过期 = 到期日 < 今天，上海自然日）；
+   * autoVouchersThisMonth = 本月（上海自然月）业务自动生成的凭证数
+   * （sourceType 非 manual / reversal 且未作废），点进会计凭证页。
+   */
+  receivableAgingTotal: z.number().int().nonnegative(),
+  agingCustomerCount: z.number().int().nonnegative(),
+  expiringLotCount: z.number().int().nonnegative(),
+  expiredLotCount: z.number().int().nonnegative(),
+  autoVouchersThisMonth: z.number().int().nonnegative(),
 });
 export type OverviewSummary = z.infer<typeof OverviewSummarySchema>;
 

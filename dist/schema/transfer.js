@@ -38,7 +38,7 @@ exports.TransferSchema = zod_1.z.object({
     createdAt: zod_1.z.string(),
     completedAt: zod_1.z.string().nullable(),
 });
-/** 拒绝调拨：原因必填（1–200 字），落库到 rejectReason */
+/** 拒绝原因约束的唯一真源（1–200 字，落库到 rejectReason）：UpdateTransferRequestSchema 的 reason 字段直接复用本 schema 的 shape，改这里即改 PATCH 校验 */
 exports.RejectTransferRequestSchema = zod_1.z.object({
     reason: zod_1.z.string().min(1, '拒绝原因不能为空').max(200, '拒绝原因最多 200 字'),
 });
@@ -52,7 +52,7 @@ exports.RejectTransferRequestSchema = zod_1.z.object({
 exports.UpdateTransferRequestSchema = zod_1.z
     .object({
     status: zod_1.z.enum(['submitted', 'approved', 'rejected', 'completed', 'cancelled']).optional(),
-    reason: zod_1.z.string().min(1, '拒绝原因不能为空').max(200, '拒绝原因最多 200 字').optional(),
+    reason: exports.RejectTransferRequestSchema.shape.reason.optional(),
 })
     .superRefine((v, ctx) => {
     if (v.status === undefined) {

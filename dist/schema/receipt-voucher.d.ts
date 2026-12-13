@@ -193,6 +193,11 @@ export declare const ReceiptVoucherSchema: z.ZodObject<{
         amount: number;
         currency: string;
     }>>;
+    /**
+     * 本次确认自动生成的会计凭证号：仅确认（PATCH status=confirmed）的响应填充，
+     * 供前端提示「凭证 记-xxxx 已自动生成」并跳转；列表 / 详情不填，不落库。
+     */
+    generatedVoucherNo: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     status: "draft" | "confirmed" | "voided";
     amount: {
@@ -208,6 +213,7 @@ export declare const ReceiptVoucherSchema: z.ZodObject<{
     orderId?: string | null | undefined;
     customerId?: string | null | undefined;
     remark?: string | undefined;
+    generatedVoucherNo?: string | undefined;
     allocatedAmount?: {
         amount: number;
         currency: string;
@@ -231,6 +237,7 @@ export declare const ReceiptVoucherSchema: z.ZodObject<{
     orderId?: string | null | undefined;
     customerId?: string | null | undefined;
     remark?: string | undefined;
+    generatedVoucherNo?: string | undefined;
     allocatedAmount?: {
         amount: number;
         currency: string;
@@ -468,6 +475,11 @@ export declare const ReceiptVoucherPageSchema: z.ZodObject<{
             amount: number;
             currency: string;
         }>>;
+        /**
+         * 本次确认自动生成的会计凭证号：仅确认（PATCH status=confirmed）的响应填充，
+         * 供前端提示「凭证 记-xxxx 已自动生成」并跳转；列表 / 详情不填，不落库。
+         */
+        generatedVoucherNo: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         status: "draft" | "confirmed" | "voided";
         amount: {
@@ -483,6 +495,7 @@ export declare const ReceiptVoucherPageSchema: z.ZodObject<{
         orderId?: string | null | undefined;
         customerId?: string | null | undefined;
         remark?: string | undefined;
+        generatedVoucherNo?: string | undefined;
         allocatedAmount?: {
             amount: number;
             currency: string;
@@ -506,6 +519,7 @@ export declare const ReceiptVoucherPageSchema: z.ZodObject<{
         orderId?: string | null | undefined;
         customerId?: string | null | undefined;
         remark?: string | undefined;
+        generatedVoucherNo?: string | undefined;
         allocatedAmount?: {
             amount: number;
             currency: string;
@@ -536,6 +550,7 @@ export declare const ReceiptVoucherPageSchema: z.ZodObject<{
         orderId?: string | null | undefined;
         customerId?: string | null | undefined;
         remark?: string | undefined;
+        generatedVoucherNo?: string | undefined;
         allocatedAmount?: {
             amount: number;
             currency: string;
@@ -564,6 +579,7 @@ export declare const ReceiptVoucherPageSchema: z.ZodObject<{
         orderId?: string | null | undefined;
         customerId?: string | null | undefined;
         remark?: string | undefined;
+        generatedVoucherNo?: string | undefined;
         allocatedAmount?: {
             amount: number;
             currency: string;

@@ -34,7 +34,7 @@ export declare const InvoiceSchema: z.ZodObject<{
     issuedAt: z.ZodNullable<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     type: "vat_special" | "vat_normal" | "receipt";
-    status: "draft" | "cancelled" | "issued" | "voided";
+    status: "draft" | "cancelled" | "voided" | "issued";
     amount: {
         amount: number;
         currency: string;
@@ -50,7 +50,7 @@ export declare const InvoiceSchema: z.ZodObject<{
     issuedAt: string | null;
 }, {
     type: "vat_special" | "vat_normal" | "receipt";
-    status: "draft" | "cancelled" | "issued" | "voided";
+    status: "draft" | "cancelled" | "voided" | "issued";
     amount: {
         amount: number;
         currency: string;
@@ -114,13 +114,13 @@ export type CreateInvoiceRequest = z.infer<typeof CreateInvoiceRequestSchema>;
 export declare const UpdateInvoiceRequestSchema: z.ZodEffects<z.ZodObject<{
     status: z.ZodOptional<z.ZodEnum<["issued", "voided", "cancelled"]>>;
 }, "strip", z.ZodTypeAny, {
-    status?: "cancelled" | "issued" | "voided" | undefined;
+    status?: "cancelled" | "voided" | "issued" | undefined;
 }, {
-    status?: "cancelled" | "issued" | "voided" | undefined;
+    status?: "cancelled" | "voided" | "issued" | undefined;
 }>, {
-    status?: "cancelled" | "issued" | "voided" | undefined;
+    status?: "cancelled" | "voided" | "issued" | undefined;
 }, {
-    status?: "cancelled" | "issued" | "voided" | undefined;
+    status?: "cancelled" | "voided" | "issued" | undefined;
 }>;
 export type UpdateInvoiceRequest = z.infer<typeof UpdateInvoiceRequestSchema>;
 export declare const InvoicePageSchema: z.ZodObject<{
@@ -150,7 +150,7 @@ export declare const InvoicePageSchema: z.ZodObject<{
         issuedAt: z.ZodNullable<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         type: "vat_special" | "vat_normal" | "receipt";
-        status: "draft" | "cancelled" | "issued" | "voided";
+        status: "draft" | "cancelled" | "voided" | "issued";
         amount: {
             amount: number;
             currency: string;
@@ -166,7 +166,7 @@ export declare const InvoicePageSchema: z.ZodObject<{
         issuedAt: string | null;
     }, {
         type: "vat_special" | "vat_normal" | "receipt";
-        status: "draft" | "cancelled" | "issued" | "voided";
+        status: "draft" | "cancelled" | "voided" | "issued";
         amount: {
             amount: number;
             currency: string;
@@ -189,7 +189,7 @@ export declare const InvoicePageSchema: z.ZodObject<{
     pageSize: number;
     items: {
         type: "vat_special" | "vat_normal" | "receipt";
-        status: "draft" | "cancelled" | "issued" | "voided";
+        status: "draft" | "cancelled" | "voided" | "issued";
         amount: {
             amount: number;
             currency: string;
@@ -210,7 +210,7 @@ export declare const InvoicePageSchema: z.ZodObject<{
     pageSize: number;
     items: {
         type: "vat_special" | "vat_normal" | "receipt";
-        status: "draft" | "cancelled" | "issued" | "voided";
+        status: "draft" | "cancelled" | "voided" | "issued";
         amount: {
             amount: number;
             currency: string;

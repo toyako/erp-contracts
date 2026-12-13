@@ -41,7 +41,7 @@ export const TransferSchema = z.object({
 });
 export type Transfer = z.infer<typeof TransferSchema>;
 
-/** 拒绝调拨：原因必填（1–200 字），落库到 rejectReason */
+/** 拒绝原因约束的唯一真源（1–200 字，落库到 rejectReason）：UpdateTransferRequestSchema 的 reason 字段直接复用本 schema 的 shape，改这里即改 PATCH 校验 */
 export const RejectTransferRequestSchema = z.object({
   reason: z.string().min(1, '拒绝原因不能为空').max(200, '拒绝原因最多 200 字'),
 });
@@ -57,7 +57,7 @@ export type RejectTransferRequest = z.infer<typeof RejectTransferRequestSchema>;
 export const UpdateTransferRequestSchema = z
   .object({
     status: z.enum(['submitted', 'approved', 'rejected', 'completed', 'cancelled']).optional(),
-    reason: z.string().min(1, '拒绝原因不能为空').max(200, '拒绝原因最多 200 字').optional(),
+    reason: RejectTransferRequestSchema.shape.reason.optional(),
   })
   .superRefine((v, ctx) => {
     if (v.status === undefined) {

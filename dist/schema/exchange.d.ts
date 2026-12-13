@@ -69,7 +69,7 @@ export declare const ExchangeSchema: z.ZodObject<{
     exchangedAt: string | null;
 }>;
 export type Exchange = z.infer<typeof ExchangeSchema>;
-/** 拒绝换货：原因必填（1–200 字），落库到 rejectReason */
+/** 拒绝原因约束的唯一真源（1–200 字，落库到 rejectReason）：UpdateExchangeRequestSchema 的 reason 字段直接复用本 schema 的 shape，改这里即改 PATCH 校验 */
 export declare const RejectExchangeRequestSchema: z.ZodObject<{
     reason: z.ZodString;
 }, "strip", z.ZodTypeAny, {

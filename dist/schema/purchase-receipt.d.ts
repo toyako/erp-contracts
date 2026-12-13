@@ -1,4 +1,7 @@
 import { z } from 'zod';
+/** 入库单状态：posted = 已入库（建单初始态）；voided = 已作废（终态，作废回滚库存见后续逻辑波次） */
+export declare const GoodsReceiptStatusSchema: z.ZodEnum<["posted", "voided"]>;
+export type GoodsReceiptStatus = z.infer<typeof GoodsReceiptStatusSchema>;
 /** 采购入库单（GRN）：每次入库动作建一张，记录本次实际收到的行与批次 */
 export declare const GoodsReceiptLineSchema: z.ZodObject<{
     id: z.ZodString;
@@ -9,13 +12,13 @@ export declare const GoodsReceiptLineSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     id: string;
     skuId: string;
-    batchCode: string;
     quantity: number;
+    batchCode: string;
 }, {
     id: string;
     skuId: string;
-    batchCode: string;
     quantity: number;
+    batchCode: string;
 }>;
 export type GoodsReceiptLine = z.infer<typeof GoodsReceiptLineSchema>;
 export declare const GoodsReceiptSchema: z.ZodObject<{
@@ -24,6 +27,8 @@ export declare const GoodsReceiptSchema: z.ZodObject<{
     receiptNo: z.ZodString;
     purchaseOrderId: z.ZodString;
     orderNo: z.ZodString;
+    /** 存量入库单无此字段，解析时默认 posted（与 DB 列默认值同口径） */
+    status: z.ZodDefault<z.ZodEnum<["posted", "voided"]>>;
     lines: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
         skuId: z.ZodString;
@@ -33,17 +38,18 @@ export declare const GoodsReceiptSchema: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         id: string;
         skuId: string;
-        batchCode: string;
         quantity: number;
+        batchCode: string;
     }, {
         id: string;
         skuId: string;
-        batchCode: string;
         quantity: number;
+        batchCode: string;
     }>, "many">;
     receivedAt: z.ZodString;
     createdAt: z.ZodString;
 }, "strip", z.ZodTypeAny, {
+    status: "posted" | "voided";
     id: string;
     tenantId: string;
     createdAt: string;
@@ -51,11 +57,11 @@ export declare const GoodsReceiptSchema: z.ZodObject<{
     lines: {
         id: string;
         skuId: string;
-        batchCode: string;
         quantity: number;
+        batchCode: string;
     }[];
-    receiptNo: string;
     purchaseOrderId: string;
+    receiptNo: string;
     receivedAt: string;
 }, {
     id: string;
@@ -65,12 +71,13 @@ export declare const GoodsReceiptSchema: z.ZodObject<{
     lines: {
         id: string;
         skuId: string;
-        batchCode: string;
         quantity: number;
+        batchCode: string;
     }[];
-    receiptNo: string;
     purchaseOrderId: string;
+    receiptNo: string;
     receivedAt: string;
+    status?: "posted" | "voided" | undefined;
 }>;
 export type GoodsReceipt = z.infer<typeof GoodsReceiptSchema>;
 export declare const GoodsReceiptPageSchema: z.ZodObject<{
@@ -80,6 +87,8 @@ export declare const GoodsReceiptPageSchema: z.ZodObject<{
         receiptNo: z.ZodString;
         purchaseOrderId: z.ZodString;
         orderNo: z.ZodString;
+        /** 存量入库单无此字段，解析时默认 posted（与 DB 列默认值同口径） */
+        status: z.ZodDefault<z.ZodEnum<["posted", "voided"]>>;
         lines: z.ZodArray<z.ZodObject<{
             id: z.ZodString;
             skuId: z.ZodString;
@@ -89,17 +98,18 @@ export declare const GoodsReceiptPageSchema: z.ZodObject<{
         }, "strip", z.ZodTypeAny, {
             id: string;
             skuId: string;
-            batchCode: string;
             quantity: number;
+            batchCode: string;
         }, {
             id: string;
             skuId: string;
-            batchCode: string;
             quantity: number;
+            batchCode: string;
         }>, "many">;
         receivedAt: z.ZodString;
         createdAt: z.ZodString;
     }, "strip", z.ZodTypeAny, {
+        status: "posted" | "voided";
         id: string;
         tenantId: string;
         createdAt: string;
@@ -107,11 +117,11 @@ export declare const GoodsReceiptPageSchema: z.ZodObject<{
         lines: {
             id: string;
             skuId: string;
-            batchCode: string;
             quantity: number;
+            batchCode: string;
         }[];
-        receiptNo: string;
         purchaseOrderId: string;
+        receiptNo: string;
         receivedAt: string;
     }, {
         id: string;
@@ -121,12 +131,13 @@ export declare const GoodsReceiptPageSchema: z.ZodObject<{
         lines: {
             id: string;
             skuId: string;
-            batchCode: string;
             quantity: number;
+            batchCode: string;
         }[];
-        receiptNo: string;
         purchaseOrderId: string;
+        receiptNo: string;
         receivedAt: string;
+        status?: "posted" | "voided" | undefined;
     }>, "many">;
     total: z.ZodNumber;
     page: z.ZodNumber;
@@ -135,6 +146,7 @@ export declare const GoodsReceiptPageSchema: z.ZodObject<{
     page: number;
     pageSize: number;
     items: {
+        status: "posted" | "voided";
         id: string;
         tenantId: string;
         createdAt: string;
@@ -142,11 +154,11 @@ export declare const GoodsReceiptPageSchema: z.ZodObject<{
         lines: {
             id: string;
             skuId: string;
-            batchCode: string;
             quantity: number;
+            batchCode: string;
         }[];
-        receiptNo: string;
         purchaseOrderId: string;
+        receiptNo: string;
         receivedAt: string;
     }[];
     total: number;
@@ -161,12 +173,13 @@ export declare const GoodsReceiptPageSchema: z.ZodObject<{
         lines: {
             id: string;
             skuId: string;
-            batchCode: string;
             quantity: number;
+            batchCode: string;
         }[];
-        receiptNo: string;
         purchaseOrderId: string;
+        receiptNo: string;
         receivedAt: string;
+        status?: "posted" | "voided" | undefined;
     }[];
     total: number;
 }>;
@@ -179,3 +192,16 @@ export declare const GoodsReceiptListQuerySchema: z.ZodObject<{
     purchaseOrderId?: string | undefined;
 }>;
 export type GoodsReceiptListQuery = z.infer<typeof GoodsReceiptListQuerySchema>;
+/**
+ * PATCH /purchase/receipts/:id 的 body：目前只支持作废 { status: 'voided' }（RESTful，
+ * 与其他单据 Update*Request 同款）。posted 是建单初始状态，不可由 PATCH 回到已入库；
+ * 是否可作废（库存是否已被占用/出库等）由后端校验，见后续逻辑波次。
+ */
+export declare const UpdateGoodsReceiptRequestSchema: z.ZodObject<{
+    status: z.ZodEnum<["voided"]>;
+}, "strip", z.ZodTypeAny, {
+    status: "voided";
+}, {
+    status: "voided";
+}>;
+export type UpdateGoodsReceiptRequest = z.infer<typeof UpdateGoodsReceiptRequestSchema>;

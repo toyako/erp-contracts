@@ -254,8 +254,29 @@ export declare const UpdatePaymentVoucherRequestSchema: z.ZodEffects<z.ZodObject
         };
         purchaseOrderId: string;
     }>>;
+    /** 草稿编辑：改付款金额（分，必须大于 0，与建单同口径）；仅草稿可改由后端校验，见后续逻辑波次 */
+    amount: z.ZodOptional<z.ZodEffects<z.ZodObject<{
+        amount: z.ZodNumber;
+        currency: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        amount: number;
+        currency: string;
+    }, {
+        amount: number;
+        currency: string;
+    }>, {
+        amount: number;
+        currency: string;
+    }, {
+        amount: number;
+        currency: string;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     status?: "confirmed" | "voided" | undefined;
+    amount?: {
+        amount: number;
+        currency: string;
+    } | undefined;
     allocation?: {
         amount: {
             amount: number;
@@ -265,6 +286,10 @@ export declare const UpdatePaymentVoucherRequestSchema: z.ZodEffects<z.ZodObject
     } | undefined;
 }, {
     status?: "confirmed" | "voided" | undefined;
+    amount?: {
+        amount: number;
+        currency: string;
+    } | undefined;
     allocation?: {
         amount: {
             amount: number;
@@ -274,6 +299,10 @@ export declare const UpdatePaymentVoucherRequestSchema: z.ZodEffects<z.ZodObject
     } | undefined;
 }>, {
     status?: "confirmed" | "voided" | undefined;
+    amount?: {
+        amount: number;
+        currency: string;
+    } | undefined;
     allocation?: {
         amount: {
             amount: number;
@@ -283,6 +312,10 @@ export declare const UpdatePaymentVoucherRequestSchema: z.ZodEffects<z.ZodObject
     } | undefined;
 }, {
     status?: "confirmed" | "voided" | undefined;
+    amount?: {
+        amount: number;
+        currency: string;
+    } | undefined;
     allocation?: {
         amount: {
             amount: number;
