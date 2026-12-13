@@ -123,6 +123,16 @@ export declare const PERMISSION_FEATURES: readonly [{
     readonly label: "发票管理";
     readonly route: "/erp/finance/invoices";
 }, {
+    readonly feature: "finance.vouchers";
+    readonly group: "客户与财务";
+    readonly label: "会计凭证";
+    readonly route: "/erp/finance/vouchers";
+}, {
+    readonly feature: "finance.accounts";
+    readonly group: "客户与财务";
+    readonly label: "科目余额表";
+    readonly route: "/erp/finance/accounts";
+}, {
     readonly feature: "report.analysis";
     readonly group: "分析";
     readonly label: "报表分析";
@@ -150,7 +160,7 @@ export declare const PERMISSION_FEATURES: readonly [{
 }];
 export type PermissionFeature = (typeof PERMISSION_FEATURES)[number]['feature'];
 export type PermissionKey = `${PermissionFeature}:view` | `${PermissionFeature}:edit`;
-/** 56 个权限点：28 个 feature × 看/改两档，由 PERMISSION_FEATURES 派生 */
+/** 60 个权限点：30 个 feature × 看/改两档，由 PERMISSION_FEATURES 派生 */
 export declare const PERMISSION_KEYS: readonly [PermissionKey, ...PermissionKey[]];
 export declare const PermissionKeySchema: z.ZodEnum<[PermissionKey, ...PermissionKey[]]>;
 /** 角色权限行：按行存授权；某角色一行都没有时走代码默认（见 api permission.service.ts） */

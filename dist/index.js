@@ -39,3 +39,4 @@ __exportStar(require("./schema/audit"), exports);
 __exportStar(require("./schema/approval-rule"), exports);
 __exportStar(require("./schema/exchange"), exports);
 __exportStar(require("./schema/import"), exports);
+__exportStar(require("./schema/accounting"), exports);
