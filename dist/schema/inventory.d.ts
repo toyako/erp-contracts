@@ -1,6 +1,26 @@
 import { z } from 'zod';
 /** 默认仓库：原型稿里的主仓；新批次（采购/RMA 入库）无指定仓库时落这里 */
 export declare const DEFAULT_LOCATION = "\u4E3B\u4ED3";
+/**
+ * 货位：批次在仓库货架上的物理位置（仓库 3D 定位用）。
+ * aisle = 排、bay = 列、level = 层，均为正整数（从 1 起）。
+ * 批次 shelfPosition 为 null = 未编货位（存量批次与未指定货位的入库批次）；
+ * 前端展示时对 null 自行派生占位位置，后端不造假数据。
+ */
+export declare const ShelfPositionSchema: z.ZodObject<{
+    aisle: z.ZodNumber;
+    bay: z.ZodNumber;
+    level: z.ZodNumber;
+}, "strip", z.ZodTypeAny, {
+    aisle: number;
+    bay: number;
+    level: number;
+}, {
+    aisle: number;
+    bay: number;
+    level: number;
+}>;
+export type ShelfPosition = z.infer<typeof ShelfPositionSchema>;
 export declare const InventoryLotSchema: z.ZodObject<{
     id: z.ZodString;
     tenantId: z.ZodString;
@@ -15,6 +35,20 @@ export declare const InventoryLotSchema: z.ZodObject<{
     totalQty: z.ZodNumber;
     /** 到期日 YYYY-MM-DD；null = 无期限（存量批次与未填效期的入库批次行为不变，不参与临期/过期统计） */
     expiryDate: z.ZodNullable<z.ZodString>;
+    /** 货位（排/列/层）；null = 未编货位，前端 3D 展示时自行派生占位位置 */
+    shelfPosition: z.ZodNullable<z.ZodObject<{
+        aisle: z.ZodNumber;
+        bay: z.ZodNumber;
+        level: z.ZodNumber;
+    }, "strip", z.ZodTypeAny, {
+        aisle: number;
+        bay: number;
+        level: number;
+    }, {
+        aisle: number;
+        bay: number;
+        level: number;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     id: string;
     tenantId: string;
@@ -25,6 +59,11 @@ export declare const InventoryLotSchema: z.ZodObject<{
     reservedQty: number;
     totalQty: number;
     expiryDate: string | null;
+    shelfPosition: {
+        aisle: number;
+        bay: number;
+        level: number;
+    } | null;
 }, {
     id: string;
     tenantId: string;
@@ -35,18 +74,63 @@ export declare const InventoryLotSchema: z.ZodObject<{
     reservedQty: number;
     totalQty: number;
     expiryDate: string | null;
+    shelfPosition: {
+        aisle: number;
+        bay: number;
+        level: number;
+    } | null;
 }>;
 export type InventoryLot = z.infer<typeof InventoryLotSchema>;
 /**
- * 批次更新请求（PATCH /inventory/lots/:id 的 body）：补录/修正到期日。
- * expiryDate 必填：传日期串 = 设为该到期日，传 null = 清除为无期限。
+ * 批次更新请求（PATCH /inventory/lots/:id 的 body）：补录/修正到期日与货位。
+ * expiryDate 与 shelfPosition 至少带一个：
+ * 传日期串 = 设为该到期日，传 null = 清除为无期限；
+ * 传货位对象 = 设为该货位，传 null = 清除货位。
+ * 未带的字段不改动（兼容只改到期日的旧调用）。
  */
-export declare const UpdateLotRequestSchema: z.ZodObject<{
-    expiryDate: z.ZodNullable<z.ZodString>;
+export declare const UpdateLotRequestSchema: z.ZodEffects<z.ZodObject<{
+    expiryDate: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    shelfPosition: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+        aisle: z.ZodNumber;
+        bay: z.ZodNumber;
+        level: z.ZodNumber;
+    }, "strip", z.ZodTypeAny, {
+        aisle: number;
+        bay: number;
+        level: number;
+    }, {
+        aisle: number;
+        bay: number;
+        level: number;
+    }>>>;
 }, "strip", z.ZodTypeAny, {
-    expiryDate: string | null;
+    expiryDate?: string | null | undefined;
+    shelfPosition?: {
+        aisle: number;
+        bay: number;
+        level: number;
+    } | null | undefined;
 }, {
-    expiryDate: string | null;
+    expiryDate?: string | null | undefined;
+    shelfPosition?: {
+        aisle: number;
+        bay: number;
+        level: number;
+    } | null | undefined;
+}>, {
+    expiryDate?: string | null | undefined;
+    shelfPosition?: {
+        aisle: number;
+        bay: number;
+        level: number;
+    } | null | undefined;
+}, {
+    expiryDate?: string | null | undefined;
+    shelfPosition?: {
+        aisle: number;
+        bay: number;
+        level: number;
+    } | null | undefined;
 }>;
 export type UpdateLotRequest = z.infer<typeof UpdateLotRequestSchema>;
 /** 占用只改状态不改总量，禁止用删除记录表示售出 */
@@ -102,6 +186,20 @@ export declare const InventoryLotPageSchema: z.ZodObject<{
         totalQty: z.ZodNumber;
         /** 到期日 YYYY-MM-DD；null = 无期限（存量批次与未填效期的入库批次行为不变，不参与临期/过期统计） */
         expiryDate: z.ZodNullable<z.ZodString>;
+        /** 货位（排/列/层）；null = 未编货位，前端 3D 展示时自行派生占位位置 */
+        shelfPosition: z.ZodNullable<z.ZodObject<{
+            aisle: z.ZodNumber;
+            bay: z.ZodNumber;
+            level: z.ZodNumber;
+        }, "strip", z.ZodTypeAny, {
+            aisle: number;
+            bay: number;
+            level: number;
+        }, {
+            aisle: number;
+            bay: number;
+            level: number;
+        }>>;
     }, "strip", z.ZodTypeAny, {
         id: string;
         tenantId: string;
@@ -112,6 +210,11 @@ export declare const InventoryLotPageSchema: z.ZodObject<{
         reservedQty: number;
         totalQty: number;
         expiryDate: string | null;
+        shelfPosition: {
+            aisle: number;
+            bay: number;
+            level: number;
+        } | null;
     }, {
         id: string;
         tenantId: string;
@@ -122,6 +225,11 @@ export declare const InventoryLotPageSchema: z.ZodObject<{
         reservedQty: number;
         totalQty: number;
         expiryDate: string | null;
+        shelfPosition: {
+            aisle: number;
+            bay: number;
+            level: number;
+        } | null;
     }>, "many">;
     total: z.ZodNumber;
     page: z.ZodNumber;
@@ -139,6 +247,11 @@ export declare const InventoryLotPageSchema: z.ZodObject<{
         reservedQty: number;
         totalQty: number;
         expiryDate: string | null;
+        shelfPosition: {
+            aisle: number;
+            bay: number;
+            level: number;
+        } | null;
     }[];
     total: number;
 }, {
@@ -154,6 +267,11 @@ export declare const InventoryLotPageSchema: z.ZodObject<{
         reservedQty: number;
         totalQty: number;
         expiryDate: string | null;
+        shelfPosition: {
+            aisle: number;
+            bay: number;
+            level: number;
+        } | null;
     }[];
     total: number;
 }>;

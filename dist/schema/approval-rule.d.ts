@@ -474,8 +474,8 @@ export declare const ApprovalRecordSchema: z.ZodObject<{
     id: string;
     tenantId: string;
     createdAt: string;
-    comment: string | null;
     level: number;
+    comment: string | null;
     docType: "purchase_order" | "sales_order" | "payment_voucher";
     docId: string;
     action: "approved" | "rejected";
@@ -486,8 +486,8 @@ export declare const ApprovalRecordSchema: z.ZodObject<{
     id: string;
     tenantId: string;
     createdAt: string;
-    comment: string | null;
     level: number;
+    comment: string | null;
     docType: "purchase_order" | "sales_order" | "payment_voucher";
     docId: string;
     action: "approved" | "rejected";
@@ -513,8 +513,8 @@ export declare const ApprovalRecordPageSchema: z.ZodObject<{
         id: string;
         tenantId: string;
         createdAt: string;
-        comment: string | null;
         level: number;
+        comment: string | null;
         docType: "purchase_order" | "sales_order" | "payment_voucher";
         docId: string;
         action: "approved" | "rejected";
@@ -525,8 +525,8 @@ export declare const ApprovalRecordPageSchema: z.ZodObject<{
         id: string;
         tenantId: string;
         createdAt: string;
-        comment: string | null;
         level: number;
+        comment: string | null;
         docType: "purchase_order" | "sales_order" | "payment_voucher";
         docId: string;
         action: "approved" | "rejected";
@@ -544,8 +544,8 @@ export declare const ApprovalRecordPageSchema: z.ZodObject<{
         id: string;
         tenantId: string;
         createdAt: string;
-        comment: string | null;
         level: number;
+        comment: string | null;
         docType: "purchase_order" | "sales_order" | "payment_voucher";
         docId: string;
         action: "approved" | "rejected";
@@ -561,8 +561,8 @@ export declare const ApprovalRecordPageSchema: z.ZodObject<{
         id: string;
         tenantId: string;
         createdAt: string;
-        comment: string | null;
         level: number;
+        comment: string | null;
         docType: "purchase_order" | "sales_order" | "payment_voucher";
         docId: string;
         action: "approved" | "rejected";

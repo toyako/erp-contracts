@@ -1,10 +1,21 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.StockReservationPageSchema = exports.StockReservationSchema = exports.StockReservationStatusSchema = exports.InventoryLotPageSchema = exports.StockMovementSchema = exports.ReserveStockRequestSchema = exports.UpdateLotRequestSchema = exports.InventoryLotSchema = exports.DEFAULT_LOCATION = void 0;
+exports.StockReservationPageSchema = exports.StockReservationSchema = exports.StockReservationStatusSchema = exports.InventoryLotPageSchema = exports.StockMovementSchema = exports.ReserveStockRequestSchema = exports.UpdateLotRequestSchema = exports.InventoryLotSchema = exports.ShelfPositionSchema = exports.DEFAULT_LOCATION = void 0;
 const zod_1 = require("zod");
 const common_1 = require("./common");
 /** 默认仓库：原型稿里的主仓；新批次（采购/RMA 入库）无指定仓库时落这里 */
 exports.DEFAULT_LOCATION = '主仓';
+/**
+ * 货位：批次在仓库货架上的物理位置（仓库 3D 定位用）。
+ * aisle = 排、bay = 列、level = 层，均为正整数（从 1 起）。
+ * 批次 shelfPosition 为 null = 未编货位（存量批次与未指定货位的入库批次）；
+ * 前端展示时对 null 自行派生占位位置，后端不造假数据。
+ */
+exports.ShelfPositionSchema = zod_1.z.object({
+    aisle: zod_1.z.number().int().positive().max(999),
+    bay: zod_1.z.number().int().positive().max(999),
+    level: zod_1.z.number().int().positive().max(99),
+});
 exports.InventoryLotSchema = zod_1.z.object({
     id: common_1.IdSchema,
     tenantId: common_1.IdSchema,
@@ -19,13 +30,33 @@ exports.InventoryLotSchema = zod_1.z.object({
     totalQty: zod_1.z.number().int().nonnegative(),
     /** 到期日 YYYY-MM-DD；null = 无期限（存量批次与未填效期的入库批次行为不变，不参与临期/过期统计） */
     expiryDate: zod_1.z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+    /** 货位（排/列/层）；null = 未编货位，前端 3D 展示时自行派生占位位置 */
+    shelfPosition: exports.ShelfPositionSchema.nullable(),
 });
 /**
- * 批次更新请求（PATCH /inventory/lots/:id 的 body）：补录/修正到期日。
- * expiryDate 必填：传日期串 = 设为该到期日，传 null = 清除为无期限。
+ * 批次更新请求（PATCH /inventory/lots/:id 的 body）：补录/修正到期日与货位。
+ * expiryDate 与 shelfPosition 至少带一个：
+ * 传日期串 = 设为该到期日，传 null = 清除为无期限；
+ * 传货位对象 = 设为该货位，传 null = 清除货位。
+ * 未带的字段不改动（兼容只改到期日的旧调用）。
  */
-exports.UpdateLotRequestSchema = zod_1.z.object({
-    expiryDate: zod_1.z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+exports.UpdateLotRequestSchema = zod_1.z
+    .object({
+    expiryDate: zod_1.z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .nullable()
+        .optional(),
+    shelfPosition: exports.ShelfPositionSchema.nullable().optional(),
+})
+    .superRefine((v, ctx) => {
+    if (v.expiryDate === undefined && v.shelfPosition === undefined) {
+        ctx.addIssue({
+            code: zod_1.z.ZodIssueCode.custom,
+            message: '至少要带 expiryDate 或 shelfPosition 其中之一',
+            path: ['expiryDate'],
+        });
+    }
 });
 /** 占用只改状态不改总量，禁止用删除记录表示售出 */
 exports.ReserveStockRequestSchema = zod_1.z.object({

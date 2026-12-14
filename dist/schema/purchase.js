@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ReceivePurchaseOrderRequestSchema = exports.UpdatePurchaseOrderRequestSchema = exports.RejectPurchaseOrderRequestSchema = exports.PurchaseOrderPageSchema = exports.CreatePurchaseOrderRequestSchema = exports.PurchaseOrderSchema = exports.PurchaseOrderLineSchema = exports.PURCHASE_ORDER_TRANSITIONS = exports.PurchaseOrderStatusSchema = exports.UpdateSupplierRequestSchema = exports.CreateSupplierRequestSchema = exports.SupplierSchema = void 0;
 const zod_1 = require("zod");
 const common_1 = require("./common");
+const inventory_1 = require("./inventory");
 /** 供应商（采购上下文） */
 exports.SupplierSchema = zod_1.z.object({
     id: common_1.IdSchema,
@@ -120,6 +121,8 @@ exports.UpdatePurchaseOrderRequestSchema = zod_1.z
  * lines 缺省 = 整单收完（老行为，兼容冒烟与旧调用）；
  * 传 lines = 按行收指定数量（每行须 >0 且 ≤ 剩余量）。
  * 行上 expiryDate 可选：入库批次的到期日 YYYY-MM-DD，不填或传 null = 无期限。
+ * 行上 shelfPosition 可选：入库批次的货位（排/列/层），不填或传 null = 未编货位；
+ * 合并既有批次时既有货位为空才补上、既有非空不覆盖（与效期同口径）。
  */
 exports.ReceivePurchaseOrderRequestSchema = zod_1.z.object({
     purchaseOrderId: common_1.IdSchema,
@@ -128,6 +131,7 @@ exports.ReceivePurchaseOrderRequestSchema = zod_1.z.object({
         skuId: common_1.IdSchema,
         quantity: zod_1.z.number().int().positive(),
         expiryDate: zod_1.z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+        shelfPosition: inventory_1.ShelfPositionSchema.nullable().optional(),
     }))
         .min(1)
         .optional(),

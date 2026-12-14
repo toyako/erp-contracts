@@ -54,8 +54,8 @@ export declare const CustomerSchema: z.ZodObject<{
     createdAt: string;
     name: string;
     enabled: boolean;
-    phone: string | null;
     level: "regular" | "vip";
+    phone: string | null;
     totalSpent: {
         amount: number;
         currency: string;
@@ -75,8 +75,8 @@ export declare const CustomerSchema: z.ZodObject<{
     createdAt: string;
     name: string;
     enabled: boolean;
-    phone: string | null;
     level: "regular" | "vip";
+    phone: string | null;
     totalSpent: {
         amount: number;
         currency: string;
@@ -353,8 +353,8 @@ export declare const CreateCustomerRequestSchema: z.ZodObject<{
 }, {
     code: string;
     name: string;
-    phone?: string | undefined;
     level?: "regular" | "vip" | undefined;
+    phone?: string | undefined;
     creditLimit?: {
         amount: number;
         currency: string;
@@ -387,8 +387,8 @@ export declare const UpdateCustomerRequestSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     name?: string | undefined;
     enabled?: boolean | undefined;
-    phone?: string | undefined;
     level?: "regular" | "vip" | undefined;
+    phone?: string | undefined;
     creditLimit?: {
         amount: number;
         currency: string;
@@ -396,8 +396,8 @@ export declare const UpdateCustomerRequestSchema: z.ZodObject<{
 }, {
     name?: string | undefined;
     enabled?: boolean | undefined;
-    phone?: string | undefined;
     level?: "regular" | "vip" | undefined;
+    phone?: string | undefined;
     creditLimit?: {
         amount: number;
         currency: string;
@@ -451,8 +451,8 @@ export declare const CustomerPageSchema: z.ZodObject<{
         createdAt: string;
         name: string;
         enabled: boolean;
-        phone: string | null;
         level: "regular" | "vip";
+        phone: string | null;
         totalSpent: {
             amount: number;
             currency: string;
@@ -472,8 +472,8 @@ export declare const CustomerPageSchema: z.ZodObject<{
         createdAt: string;
         name: string;
         enabled: boolean;
-        phone: string | null;
         level: "regular" | "vip";
+        phone: string | null;
         totalSpent: {
             amount: number;
             currency: string;
@@ -500,8 +500,8 @@ export declare const CustomerPageSchema: z.ZodObject<{
         createdAt: string;
         name: string;
         enabled: boolean;
-        phone: string | null;
         level: "regular" | "vip";
+        phone: string | null;
         totalSpent: {
             amount: number;
             currency: string;
@@ -526,8 +526,8 @@ export declare const CustomerPageSchema: z.ZodObject<{
         createdAt: string;
         name: string;
         enabled: boolean;
-        phone: string | null;
         level: "regular" | "vip";
+        phone: string | null;
         totalSpent: {
             amount: number;
             currency: string;

@@ -32,7 +32,9 @@ import {
   MoneySchema,
   OverviewSummarySchema,
   PageQueryParamsSchema,
+  InventoryLotSchema,
   PermissionKeySchema,
+  ShelfPositionSchema,
   UpdateLotRequestSchema,
 } from '../src/index';
 
@@ -56,6 +58,14 @@ const cases: Array<{ domain: string; schema: ZodTypeAny; valid: unknown; invalid
   { domain: 'category', schema: CreateCategoryRequestSchema, valid: { code: 'CAT001', name: '测试分类' }, invalid: { code: '', name: '测试分类' } },
   { domain: 'warehouse', schema: CreateWarehouseRequestSchema, valid: { code: 'WH001', name: '主仓' }, invalid: { code: 'WH001' } },
   { domain: 'inventory', schema: UpdateLotRequestSchema, valid: { expiryDate: '2026-12-28' }, invalid: { expiryDate: '2026/12/28' } },
+  { domain: 'inventory', schema: UpdateLotRequestSchema, valid: { shelfPosition: { aisle: 2, bay: 5, level: 3 } }, invalid: {} },
+  { domain: 'inventory', schema: ShelfPositionSchema, valid: { aisle: 1, bay: 1, level: 1 }, invalid: { aisle: 0, bay: 1, level: 1 } },
+  {
+    domain: 'inventory',
+    schema: InventoryLotSchema,
+    valid: { id: ID, tenantId: ID2, skuId: ID, batchCode: 'PO-1', location: 'WH001', availableQty: 10, reservedQty: 2, totalQty: 12, expiryDate: null, shelfPosition: { aisle: 2, bay: 5, level: 3 } },
+    invalid: { id: ID, tenantId: ID2, skuId: ID, batchCode: 'PO-1', location: 'WH001', availableQty: 10, reservedQty: 2, totalQty: 12, expiryDate: null, shelfPosition: { aisle: 2, bay: -1, level: 3 } },
+  },
   { domain: 'sales', schema: CreateOrderRequestSchema, valid: { lines: [{ skuId: ID, quantity: 2 }] }, invalid: { lines: [] } },
   { domain: 'quotation', schema: CreateQuotationRequestSchema, valid: { lines: [{ skuId: ID, quantity: 1 }] }, invalid: { lines: [{ skuId: ID, quantity: 0 }] } },
   { domain: 'purchase', schema: CreateSupplierRequestSchema, valid: { code: 'SUP-1', name: '测试供应商' }, invalid: { code: 'SUP-1', name: '测试供应商', rating: 9 } },
