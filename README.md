@@ -17,7 +17,7 @@
 | 域 | 文件 |
 |---|---|
 | 通用与身份 | `common`（金额、分页等）、`iam`（登录、主体）、`permission`（权限目录） |
-| 商品与库存 | `product`、`category`、`price-tier`、`warehouse`、`inventory`（批次、占用明细） |
+| 商品与库存 | `product`、`category`、`price-tier`、`warehouse`、`inventory`（批次、占用明细、货位 `ShelfPosition`） |
 | 销售 | `sales`、`quotation`（报价单）、`shipment`、`rma`（退货）、`exchange`（换货）、`invoice` |
 | 采购 | `purchase`、`purchase-receipt`（入库单） |
 | 财务 | `receipt-voucher`（收款单）、`payment-voucher`（付款单）、`accounting`（科目目录、会计凭证、余额表） |
@@ -29,6 +29,8 @@
 - **科目目录**（`accounting.ts`）：12 个会计科目（`ACCOUNT_CATALOG`，含类别与余额方向），总账凭证的借贷分录只能引用目录内科目；凭证状态机（草稿 → 已审核 → 已记账，已记账只能红冲）也定义在这里。
 
 金额统一用整数分表达（`common.ts` 的 Money），避免浮点误差跨端传递。
+
+批次货位也定义在这里：`ShelfPositionSchema`（`inventory.ts`，排 aisle / 列 bay / 层 level，正整数），`InventoryLot.shelfPosition` 可空（null = 未编货位，后端不造假数据，管理端 3D 仓库页自行派生示意位置并注明）。入库行与批次更新请求共用同一 schema，扫码上架的货架码（如 `WH001-A01-B03-L2`）解析后落的也是这三个字段——管理端仓库 3D 的搜索定位、拣货路径、效期预警、占用可视化全部以此为坐标真源。
 
 ## 目录结构
 
@@ -69,7 +71,7 @@ package.json        # main/types 指向 dist/，exports 支持子路径 @erp/con
 pnpm install
 pnpm build       # tsc 构建到 dist/
 pnpm typecheck   # tsc --noEmit
-pnpm test        # schema 冒烟测试（每域合法/非法各一条）
+pnpm test        # schema 冒烟测试 68 条（每域合法/非法各一条，含货位校验）
 ```
 
 唯一运行时依赖是 `zod`。本仓 CI 跑 typecheck + 冒烟测试 + 构建，并校验 `dist/` 与源码一致（改 src 忘重建 dist 会红）；消费方（erp-api / erp-admin）的 CI 再做集成验证。
